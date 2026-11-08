@@ -15,12 +15,21 @@ export function Workspace({ title, account, home, groups, children, actions, foo
   const trigger = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLElement>(null);
   const previousPath = useRef(location.pathname);
-  const close = () => { setOpen(false); trigger.current?.focus(); };
+  const restoreFocus = useRef<'trigger' | 'content' | null>(null);
+  const close = () => { restoreFocus.current='trigger'; setOpen(false); };
+  useEffect(() => {
+    if(open || !restoreFocus.current) return;
+    // The body must stop being inert before a descendant can receive focus.
+    const target=restoreFocus.current;
+    restoreFocus.current=null;
+    if(target === 'content') document.getElementById('workspace-content')?.focus();
+    else trigger.current?.focus();
+  },[open]);
   useEffect(() => {
     if (previousPath.current !== location.pathname) {
-      setOpen(false);
+      if(open) { restoreFocus.current='content'; setOpen(false); }
+      else document.getElementById('workspace-content')?.focus();
       previousPath.current = location.pathname;
-      document.getElementById('workspace-content')?.focus();
     }
   }, [location.pathname]);
   useEffect(() => {
