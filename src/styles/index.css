@@ -1,4 +1,7 @@
+@layer theme, base, tabler, components, utilities;
+@import "@tabler/core/dist/css/tabler.min.css" layer(tabler);
 @import "tailwindcss";
+@import "./zonatia.css";
 
 /* ============================================================================
    MYPROP ADMIN — DESIGN SYSTEM (Luxury Minimalist)
@@ -7,17 +10,17 @@
 
 @theme {
   /* ── Renta520 Color Palette ── */
-  --color-renta-50: #f5f8f8;
-  --color-renta-100: #e2f0ef;
-  --color-renta-200: #c2e1df;
-  --color-renta-300: #93cac7;
-  --color-renta-400: #5ea8a6;
-  --color-renta-500: #428c8a;
-  --color-renta-600: #34706f;
-  --color-renta-700: #2b5a59;
-  --color-renta-800: #254949;
-  --color-renta-900: #213d3d;
-  --color-renta-950: #102324;
+  --color-renta-50: #f5f4f0;
+  --color-renta-100: #edf2f7;
+  --color-renta-200: #d9e3ec;
+  --color-renta-300: #b6cadc;
+  --color-renta-400: #687e93;
+  --color-renta-500: #466783;
+  --color-renta-600: #365d7d;
+  --color-renta-700: #2b5378;
+  --color-renta-800: #264763;
+  --color-renta-900: #233b51;
+  --color-renta-950: #172b3e;
 
   /* ── Admin-specific semantic colors ── */
   --color-admin-surface: #ffffff;
@@ -327,3 +330,19 @@
   border: 1px solid #e2ebe8 !important;
 }
 
+
+.z-agency-dashboard .admin-card,.z-agency-dashboard .admin-card-interactive{border-radius:7px;box-shadow:none}
+.z-agency-dashboard [data-shepherd="dash-suscripcion"]{background:#edf2f7;color:var(--z-ink);border:1px solid #d9e1e9;box-shadow:none;border-radius:6px}
+.z-agency-dashboard [data-shepherd="dash-suscripcion"] :is(h3,p,span){color:var(--z-ink)}
+.z-agency-dashboard [data-shepherd="dash-suscripcion"] .bg-white\/10{background:#dce7ef}
+.z-period-label{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--z-muted);font-size:12px;margin:0 0 16px}
+.z-period-label strong{font-weight:600;color:var(--z-ink)}.z-period-label>span{font-size:11px}
+.z-payment-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.z-payment-actions .btn{font-size:12px;padding:8px 11px;white-space:nowrap}
+.z-results-count{font-size:12px;color:var(--z-muted);margin:0 0 12px}
+.z-payments-mobile{display:none}.z-payments-mobile>.card+.card{margin-top:14px}
+.z-payment-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font-size:14px}
+.z-payment-amounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:18px 0;margin:16px 0;border-block:1px solid var(--z-line)}
+.z-payment-amounts dt{font-size:11px;color:var(--z-muted);margin-bottom:7px}.z-payment-amounts dd{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;margin:0}
+.z-payments-mobile .z-payment-actions{margin-top:18px}.z-payment-dialog{max-height:calc(100dvh - 32px);overflow-y:auto}
+.z-payment-dialog input,.z-payment-dialog select{min-height:42px!important;font-size:14px!important}.z-payment-dialog label{font-size:13px!important}
+@media(max-width:1000px){.z-payments-desktop{display:none!important}.z-payments-mobile{display:block}}

@@ -1,3 +1,5 @@
+import { PageHeading, Metric } from '@/components/ui/ZonatiaUI';
+import { Link as RouterLink } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import {
   Building2,
@@ -38,50 +40,8 @@ interface StatCardProps {
   loading?: boolean;
 }
 
-function StatCard({ label, value, change, trend, icon: Icon, delay, loading }: StatCardProps) {
-  return (
-    <div
-      className={cn(
-        "admin-card-interactive group p-6 opacity-0 animate-fade-in-up",
-        loading && "animate-pulse"
-      )}
-      style={{ animationDelay: `${delay}ms` }}>
-      <div className="flex items-start justify-between">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-renta-100 to-renta-200/50 transition-transform duration-300 group-hover:scale-110">
-          <Icon className={cn(
-            "h-5 w-5",
-            trend === 'down' ? "text-red-600" : "text-renta-700"
-          )} />
-        </div>
-        {!loading && (
-          <span
-            className={cn(
-              'flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold',
-              trend === 'up' && 'bg-emerald-50 text-emerald-600',
-              trend === 'down' && 'bg-red-50 text-red-500',
-              trend === 'neutral' && 'bg-renta-50 text-renta-500'
-            )}
-          >
-            {trend === 'up' && <ArrowUpRight className="h-3 w-3" />}
-            {trend === 'down' && <ArrowDownRight className="h-3 w-3" />}
-            {trend === 'neutral' && <Activity className="h-3 w-3" />}
-            {change}
-          </span>
-        )}
-      </div>
-      <div className="mt-4">
-        {loading ? (
-          <div className="h-8 w-24 bg-renta-100 rounded-md mb-2" />
-        ) : (
-          <p className={cn(
-            "admin-stat-value",
-            trend === 'down' && value !== '$0' && "text-red-600"
-          )}>{value}</p>
-        )}
-        <p className="admin-stat-label mt-1">{label}</p>
-      </div>
-    </div>
-  );
+function StatCard({ label, value, icon, loading }: StatCardProps) {
+  return <Metric label={label} value={loading ? '—' : value} icon={icon} />;
 }
 
 interface StatDef {
@@ -266,23 +226,12 @@ export function DashboardPage() {
   ];
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="z-agency-dashboard space-y-6 pb-8">
       <LocalShepherd steps={shepherdSteps} storageKey={`enjoy_local_dashboard_${role}`} />
 
-      {/*  Page Header  */}
+      <PageHeading eyebrow="Tu jornada" title="Todo listo para empezar." description="Cobranzas, contratos y visitas: lo que necesitás para organizar el día." actions={hasPermission(['superadmin','admin']) ? <RouterLink className="btn btn-primary" to="/cobranzas">Ir a cobranzas</RouterLink> : <RouterLink className="btn btn-primary" to="/propiedades">Ver propiedades</RouterLink>} />
+      {/* Account context and public profile. */}
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 opacity-0 animate-fade-in-up">
-        <div>
-          <h1 className="text-2xl font-bold text-renta-950 lg:text-3xl font-jakarta">
-            {t('panel_titulo', 'Panel de Control')}
-          </h1>
-          <p className="mt-1 text-sm text-renta-600 font-inter">
-            {t('panel_subtitulo', 'Resumen estratégico de tu inmobiliaria.')}{' '}
-            <span className="text-renta-400 font-bold ml-1">
-               {role.toUpperCase()} MODE
-            </span>
-          </p>
-        </div>
-        
         {/* Public URL Share Block */}
         {slug && (
           <div className="bg-white border border-renta-200 shadow-sm rounded-xl p-3 flex flex-col gap-2 max-w-sm w-full md:w-auto shrink-0">
@@ -300,8 +249,8 @@ export function DashboardPage() {
                 onClick={handleCopy}
                 className={cn(
                   "p-2 rounded-lg transition-all flex items-center justify-center border",
-                  isCopied 
-                    ? "bg-emerald-50 text-emerald-600 border-emerald-200" 
+                  isCopied
+                    ? "bg-emerald-50 text-emerald-600 border-emerald-200"
                     : "bg-white text-renta-600 border-renta-200 hover:bg-renta-50 hover:text-renta-900"
                 )}
                 title="Copiar URL"
@@ -347,7 +296,7 @@ export function DashboardPage() {
       )}
 
       {/* ── Stats Grid ── */}
-      <div data-shepherd="dash-kpis" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div data-shepherd="dash-kpis" className="z-metrics">
 
         {isLoading ? (
           [...Array(6)].map((_, i) => (
@@ -378,7 +327,66 @@ export function DashboardPage() {
         )}
       </div>
 
-      {/* ── Suscripción y Extras AI ── */}
+      {/* ── Quick Actions Section ── */}
+      <div className="space-y-4 opacity-0 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
+         <h2 className="text-sm font-bold text-renta-900 uppercase tracking-widest flex items-center gap-2">
+            <Activity className="w-4 h-4 text-renta-500" /> Acciones Rápidas y Actividad
+         </h2>
+
+         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Visitas de Hoy */}
+            <button
+              onClick={() => navigate('/visitas')}
+              className="flex items-center justify-between p-4 bg-white ring-1 ring-inset ring-admin-border border-transparent rounded-2xl hover:border-renta-300 hover:shadow-md transition-all group"
+            >
+               <div className="flex items-center gap-4">
+                  <div className="h-10 w-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
+                     <Calendar className="w-5 h-5" />
+                  </div>
+                  <div className="text-left">
+                     <p className="text-xs font-bold text-renta-400 uppercase tracking-tighter">Visitas de Hoy</p>
+                     <p className="text-lg font-black text-renta-950">{isLoading ? '...' : (metrics?.visitasHoy || 0)} <span className="text-xs font-medium text-renta-500">agendadas</span></p>
+                  </div>
+               </div>
+               <ChevronRight className="w-5 h-5 text-renta-300 group-hover:text-renta-600 group-hover:translate-x-1 transition-all" />
+            </button>
+
+            {/* Cobros Pendientes */}
+            <button
+              onClick={() => navigate('/cobranzas')}
+              className="flex items-center justify-between p-4 bg-white ring-1 ring-inset ring-admin-border border-transparent rounded-2xl hover:border-emerald-300 hover:shadow-md transition-all group"
+            >
+               <div className="flex items-center gap-4">
+                  <div className="h-10 w-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
+                     <DollarSign className="w-5 h-5" />
+                  </div>
+                  <div className="text-left">
+                     <p className="text-xs font-bold text-renta-400 uppercase tracking-tighter">Cobranzas</p>
+                     <p className="text-sm font-bold text-renta-950">Gestionar Pagos</p>
+                  </div>
+               </div>
+               <ChevronRight className="w-5 h-5 text-renta-300 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all" />
+            </button>
+
+            {/* Nuevo Contrato */}
+            <button
+              onClick={() => navigate('/contratos')}
+              className="flex items-center justify-between p-4 bg-renta-950 border border-renta-900 rounded-2xl hover:bg-renta-800 hover:shadow-lg transition-all group"
+            >
+               <div className="flex items-center gap-4">
+                  <div className="h-10 w-10 rounded-xl bg-renta-800 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                     <PlusCircle className="w-5 h-5" />
+                  </div>
+                  <div className="text-left">
+                     <p className="text-xs font-bold text-renta-200/50 uppercase tracking-tighter">Operación</p>
+                     <p className="text-sm font-bold text-white">Nuevo Contrato</p>
+                  </div>
+               </div>
+               <ChevronRight className="w-5 h-5 text-renta-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
+            </button>
+         </div>
+      </div>
+      {/* Subscription summary remains available after daily work. */}
       {!isLoading && (
         metrics?.suscripcion?.is_vip ? (
           <div data-shepherd="dash-suscripcion" className="bg-gradient-to-r from-indigo-900 to-indigo-950 p-6 rounded-2xl border border-indigo-800 shadow-xl flex items-center justify-between gap-6 opacity-0 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
@@ -408,7 +416,7 @@ export function DashboardPage() {
                 <p className="text-renta-400 text-xs sm:text-sm mt-0.5 font-medium">Consumo acumulado a liquidar en tu próxima factura.</p>
               </div>
             </div>
-            
+
             <div className="flex flex-wrap gap-x-8 gap-y-4 items-center justify-end w-full lg:w-auto">
               <div className="text-right">
                 <p className="text-[10px] font-bold text-renta-500 uppercase tracking-widest">Abono Base</p>
@@ -428,65 +436,7 @@ export function DashboardPage() {
         )
       )}
 
-      {/* ── Quick Actions Section ── */}
-      <div className="space-y-4 opacity-0 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
-         <h2 className="text-sm font-bold text-renta-900 uppercase tracking-widest flex items-center gap-2">
-            <Activity className="w-4 h-4 text-renta-500" /> Acciones Rápidas y Actividad
-         </h2>
-         
-         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Visitas de Hoy */}
-            <button 
-              onClick={() => navigate('/visitas')}
-              className="flex items-center justify-between p-4 bg-white ring-1 ring-inset ring-admin-border border-transparent rounded-2xl hover:border-renta-300 hover:shadow-md transition-all group"
-            >
-               <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
-                     <Calendar className="w-5 h-5" />
-                  </div>
-                  <div className="text-left">
-                     <p className="text-xs font-bold text-renta-400 uppercase tracking-tighter">Visitas de Hoy</p>
-                     <p className="text-lg font-black text-renta-950">{isLoading ? '...' : (metrics?.visitasHoy || 0)} <span className="text-xs font-medium text-renta-500">agendadas</span></p>
-                  </div>
-               </div>
-               <ChevronRight className="w-5 h-5 text-renta-300 group-hover:text-renta-600 group-hover:translate-x-1 transition-all" />
-            </button>
 
-            {/* Cobros Pendientes */}
-            <button 
-              onClick={() => navigate('/cobranzas')}
-              className="flex items-center justify-between p-4 bg-white ring-1 ring-inset ring-admin-border border-transparent rounded-2xl hover:border-emerald-300 hover:shadow-md transition-all group"
-            >
-               <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
-                     <DollarSign className="w-5 h-5" />
-                  </div>
-                  <div className="text-left">
-                     <p className="text-xs font-bold text-renta-400 uppercase tracking-tighter">Cobranzas</p>
-                     <p className="text-sm font-bold text-renta-950">Gestionar Pagos</p>
-                  </div>
-               </div>
-               <ChevronRight className="w-5 h-5 text-renta-300 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all" />
-            </button>
-
-            {/* Nuevo Contrato */}
-            <button 
-              onClick={() => navigate('/contratos')}
-              className="flex items-center justify-between p-4 bg-renta-950 border border-renta-900 rounded-2xl hover:bg-renta-800 hover:shadow-lg transition-all group"
-            >
-               <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-renta-800 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-                     <PlusCircle className="w-5 h-5" />
-                  </div>
-                  <div className="text-left">
-                     <p className="text-xs font-bold text-renta-200/50 uppercase tracking-tighter">Operación</p>
-                     <p className="text-sm font-bold text-white">Nuevo Contrato</p>
-                  </div>
-               </div>
-               <ChevronRight className="w-5 h-5 text-renta-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
-            </button>
-         </div>
-      </div>
     </div>
   );
 }

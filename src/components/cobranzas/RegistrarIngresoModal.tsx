@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useDialogFocus, ViewState } from '@/components/ui/ZonatiaUI';
+import { useState, useMemo, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { transaccionSchema, type TransaccionFormData, type PagoEnCuenta } from '@/types/cobranzas';
@@ -55,9 +56,9 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
   const [desglose, setDesglose] = useState<Record<ConceptoKey, number>>({
     alquiler: 0, expensas: 0, abl: 0, luz: 0, gas: 0, agua: 0,
   });
-  
+
   const saldoRestante = (pagoDestino.monto_a_abonar || 0) - (pagoDestino.monto_abonado || 0);
-  
+
   const { control, register, handleSubmit, formState: { errors, isSubmitting }, watch } = useForm<TransaccionFormData>({
     resolver: zodResolver(transaccionSchema) as any,
     defaultValues: {
@@ -94,10 +95,18 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
   };
   const generaSaldoAFavor = montoIngresado > saldoRestante && saldoRestante > 0;
 
+  const [paymentResult,setPaymentResult] = useState<{id:string;receipt:'ready'|'pending'} | null>(null);
+  const [submissionError,setSubmissionError] = useState<string | null>(null);
+  const modalRef = useDialogFocus(onClose,isSubmitting);
+  useEffect(()=>{if(paymentResult && !isSubmitting) modalRef.current?.querySelector<HTMLButtonElement>('button')?.focus();},[paymentResult,isSubmitting]);
   const onSubmit = async (data: TransaccionFormData) => {
+    if(paymentResult) return;
+    setSubmissionError(null);
+    let recordedId: string | null = null;
     const total = Number(data.monto);
     const suma = conceptosActivos.reduce((acc, c) => acc + (desglose[c.key] || 0), 0);
     if (Math.abs(suma - total) > 0.01) {
+      setSubmissionError('Revisá la distribución: la suma de los conceptos debe coincidir con el importe del pago.');
       toast.error(`La suma del desglose (${formatCurrency(suma)}) no coincide con el monto total (${formatCurrency(total)}).`);
       return;
     }
@@ -119,18 +128,20 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
         inmobiliaria_id: inmobiliaria_id || undefined,
         desglose: desglosePayload
       };
-      
+
       // @ts-expect-error - Eden Treaty dynamic path
       const { data: transResponse, error: transError } = await eden.admin.transacciones.post(payload);
 
       if (transError || !transResponse) {
-        toast.error("Error al registrar la transacción: " + JSON.stringify(transError?.value));
+        setSubmissionError('El pago no se pudo registrar. Tus datos se conservan; revisá el importe y volvé a intentar.');
         return;
       }
 
+      recordedId = transResponse.data.id;
+      setPaymentResult({id:recordedId!,receipt:'pending'});
       // 2. Generar el PDF del Recibo
       toast.info("Generando recibo digital...");
-      
+
       const doc = await generateReceiptPDF({
         pago_id: pagoDestino.pago_id,
         contrato_id: pagoDestino.contrato_id,
@@ -156,7 +167,7 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
       // 3. Subir el PDF al Búnker
       const pdfBlob = doc.output('blob');
       const pdfFile = new File([pdfBlob], 'recibo.pdf', { type: 'application/pdf' });
-      
+
       const formData = new FormData();
       formData.append('pdf', pdfFile);
       formData.append('data', JSON.stringify({
@@ -184,51 +195,53 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
         console.error('[RECIBOS-UPLOAD] Error:', uploadRes.status, errBody);
         toast.error("El pago se registró pero hubo un problema al alojar el recibo.");
       } else {
+        setPaymentResult({id:recordedId!,receipt:'ready'});
         toast.success("Pago registrado y recibo generado correctamente.", {
           icon: <CheckCircle2 className="h-4 w-4 text-emerald-500" />
         });
       }
 
-      if (onSuccess) onSuccess();
-      onClose();
+      // Keep the confirmed result visible. The list refreshes when the user returns.
     } catch (e) {
       console.error(e);
-      toast.error("Error crítico en el proceso de cobro.");
+      if(recordedId) setPaymentResult({id:recordedId,receipt:'pending'});
+      else setSubmissionError('No pudimos confirmar el resultado. Revisá las cobranzas antes de volver a registrar este pago.');
     }
   };
 
+  if(paymentResult) return <div className="fixed inset-0 z-[80] flex items-center justify-center bg-renta-950/40 p-4"><div ref={modalRef} role="dialog" aria-modal="true" aria-label="Resultado del pago" className="z-payment-dialog w-full max-w-lg"><ViewState kind={isSubmitting ? 'loading' : 'empty'} title={isSubmitting ? 'Pago registrado. Preparando el recibo…' : paymentResult.receipt === 'ready' ? 'Pago registrado y recibo disponible' : 'Pago registrado. Recibo pendiente.'} action={<button className="btn btn-primary" disabled={isSubmitting} onClick={()=>{onSuccess?.();onClose();}}>Volver a cobranzas</button>}>{isSubmitting ? 'Esperá mientras se prepara el documento.' : paymentResult.receipt === 'ready' ? `El ingreso quedó identificado como ${paymentResult.id}. Podés continuar con la siguiente cobranza.` : `El ingreso ${paymentResult.id} ya quedó registrado. El documento requiere revisión de la inmobiliaria. Conservá esta referencia y evitá registrar el pago otra vez.`}</ViewState></div></div>;
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-renta-950/40 p-4 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-sm bg-white rounded-2xl shadow-xl ring-1 ring-inset ring-admin-border border-transparent overflow-hidden">
-        
+      <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="register-payment-title" className="z-payment-dialog w-full max-w-lg bg-white rounded-2xl shadow-xl ring-1 ring-inset ring-admin-border border-transparent overflow-hidden">
+
         <div className="bg-renta-50 px-5 py-3 flex items-center justify-between border-b border-admin-border-subtle">
-           <h3 className="font-jakarta text-sm font-bold text-renta-950 flex items-center gap-2">
+           <h3 id="register-payment-title" className="font-jakarta text-sm font-bold text-renta-950 flex items-center gap-2">
              <Wallet className="h-4 w-4 text-renta-600" />
-             Registrar Ingreso
+             Registrar pago
            </h3>
-           <button onClick={onClose} className="text-renta-400 hover:text-red-500 transition-colors">
+           <button aria-label="Cerrar registro de pago" disabled={isSubmitting} onClick={onClose} className="text-renta-400 hover:text-red-500 transition-colors">
               <X className="h-4 w-4" />
            </button>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="p-4 space-y-3 font-inter">
+        <form aria-busy={isSubmitting} onSubmit={handleSubmit(onSubmit)} className="p-4 space-y-3 font-inter">
           {/* Inquilino + Desglose juntos */}
           <div className="bg-admin-surface-hover ring-1 ring-inset ring-admin-border border-transparent-subtle p-3 rounded-xl space-y-2">
              <div className="flex items-center justify-between">
                <div>
                  <p className="text-xs font-bold text-renta-950">{pagoDestino.nombre_inquilino}</p>
-                 <p className="text-[10px] text-renta-500">{pagoDestino.detalle_propiedad}</p>
+                 <p className="text-xs text-renta-500">{pagoDestino.detalle_propiedad}</p>
                </div>
-               <span className="text-[9px] font-bold text-renta-400 uppercase tracking-widest bg-white px-2 py-0.5 rounded ring-1 ring-inset ring-admin-border border-transparent">{pagoDestino.periodo}</span>
+               <span className="text-xs font-bold text-renta-400 uppercase tracking-widest bg-white px-2 py-0.5 rounded ring-1 ring-inset ring-admin-border border-transparent">{pagoDestino.periodo}</span>
              </div>
 
              <div className="border-t border-admin-border-subtle pt-2 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-renta-600 uppercase tracking-wider">Distribuir el pago</span>
+                  <span className="text-xs font-bold text-renta-600 uppercase tracking-wider">Distribuir el pago</span>
                   <button
                     type="button"
                     onClick={autocompletar}
-                    className="flex items-center gap-1 text-[10px] font-bold text-renta-600 bg-white ring-1 ring-inset ring-admin-border border-transparent hover:bg-renta-50 px-2 py-1 rounded-lg transition-colors"
+                    className="flex items-center gap-1 text-xs font-bold text-renta-600 bg-white ring-1 ring-inset ring-admin-border border-transparent hover:bg-renta-50 px-2 py-1 rounded-lg transition-colors"
                   >
                     <Wand2 className="h-3 w-3" /> Autocompletar
                   </button>
@@ -238,19 +251,19 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
                   <div key={concepto.key} className="flex items-center justify-between">
                     <span className="text-renta-500">{concepto.label}</span>
                     <div className="relative w-28">
-                      <span className="absolute left-1.5 top-0.5 text-renta-400 font-bold text-[8px]">{config.currency_code}</span>
+                      <span className="absolute left-1.5 top-0.5 text-renta-400 font-bold text-xs">{config.currency_code}</span>
                       <NumericInput
-                        placeholder="0"
+                        aria-label={`Importe de ${concepto.label}`} placeholder="0"
                         value={desglose[concepto.key] || ''}
                         onChange={(val) => setConcepto(concepto.key, val)}
-                        className="w-full text-right pl-4 pr-1.5 py-0.5 bg-white ring-1 ring-inset ring-admin-border border-transparent rounded text-[10px] font-bold focus:outline-none focus:border-renta-400"
+                        className="w-full text-right pl-4 pr-1.5 py-0.5 bg-white ring-1 ring-inset ring-admin-border border-transparent rounded text-xs font-bold focus:outline-none focus:border-renta-400"
                       />
                     </div>
                   </div>
                 ))}
 
                 <div className={cn(
-                  "flex justify-between items-center text-[10px] px-2 py-1 rounded-lg border",
+                  "flex justify-between items-center text-xs px-2 py-1 rounded-lg border",
                   restantePorDistribuir === 0
                     ? "bg-emerald-50 border-emerald-100 text-emerald-700"
                     : restantePorDistribuir > 0
@@ -272,9 +285,9 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
                <span className="font-bold text-renta-900">Total a cobrar</span>
                <span className="font-black text-renta-950 text-sm">{formatCurrency(pagoDestino.monto_a_abonar)}</span>
              </div>
-             
+
              {pagoDestino.monto_abonado > 0 && (
-               <div className="flex justify-between items-center text-[10px] px-2 py-1 rounded-lg bg-renta-50 border border-renta-100">
+               <div className="flex justify-between items-center text-xs px-2 py-1 rounded-lg bg-renta-50 border border-renta-100">
                  <span className="font-medium">Saldo Pendiente</span>
                  <span className="font-bold">{formatCurrency(saldoRestante)}</span>
                </div>
@@ -284,13 +297,13 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
           {/* Monto + Via + Fecha en bloque compacto */}
           <div className="space-y-2">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-renta-900">Monto ({config.currency_code}) *</label>
+              <label htmlFor="payment-amount" className="text-xs font-semibold text-renta-900">Monto ({config.currency_code}) *</label>
               <Controller
                 control={control}
                 name="monto"
                 render={({ field }) => (
                   <NumericInput
-                    placeholder="0.00"
+                    id="payment-amount" aria-invalid={!!errors.monto} aria-describedby={errors.monto ? "payment-amount-error" : undefined} placeholder="0.00"
                     value={field.value}
                     onChange={field.onChange}
                     className={cn(
@@ -300,10 +313,10 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
                   />
                 )}
               />
-              {errors.monto && <p className="text-[10px] text-red-500">{errors.monto.message}</p>}
-              
+              {errors.monto && <p id="payment-amount-error" role="alert" className="text-xs text-red-500">{errors.monto.message}</p>}
+
               {generaSaldoAFavor && (
-                <p className="text-[9px] text-emerald-700 bg-emerald-50 px-2 py-1 rounded font-medium border border-emerald-100">
+                <p className="text-xs text-emerald-700 bg-emerald-50 px-2 py-1 rounded font-medium border border-emerald-100">
                    +{formatCurrency(montoIngresado - saldoRestante)} queda como saldo a favor
                 </p>
               )}
@@ -311,9 +324,9 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
 
             <div className="grid grid-cols-2 gap-2">
                <div className="space-y-1">
-                 <label className="text-[10px] font-semibold text-renta-900">Vía</label>
-                 <select 
-                   {...register('metodo')}
+                 <label htmlFor="payment-method" className="text-xs font-semibold text-renta-900">Vía</label>
+                 <select
+                   id="payment-method" {...register('metodo')}
                    className="w-full rounded-lg ring-1 ring-inset ring-admin-border border-transparent px-2 py-1.5 text-xs outline-none focus:border-renta-300"
                  >
                    <option value="TRANSFERENCIA">Transferencia</option>
@@ -323,10 +336,10 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
                  </select>
                </div>
                <div className="space-y-1">
-                 <label className="text-[10px] font-semibold text-renta-900">Fecha</label>
-                 <input 
+                 <label htmlFor="payment-date" className="text-xs font-semibold text-renta-900">Fecha</label>
+                 <input
                    type="date"
-                   {...register('fecha')}
+                   id="payment-date" {...register('fecha')}
                    className={cn(
                     "w-full rounded-lg border px-2 py-1.5 text-xs outline-none focus:ring-1",
                     errors.fecha ? "border-red-400" : "border-admin-border focus:border-renta-300"
@@ -336,9 +349,10 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
             </div>
           </div>
 
-          {/* Debug Global Errors */}
+          {submissionError && <div className="z-callout" role="alert">{submissionError}</div>}
+          {/* Validation summary */}
           {Object.keys(errors).length > 0 && (
-            <div className="mt-2 p-2 bg-red-50 border border-red-100 rounded-lg text-[10px] text-red-600 animate-fade-in">
+            <div className="mt-2 p-2 bg-red-50 border border-red-100 rounded-lg text-xs text-red-600 animate-fade-in">
                <div className="font-bold flex items-center gap-1.5 mb-1">
                  <AlertCircle className="h-3 w-3" /> Errores detectados:
                </div>
@@ -354,6 +368,7 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
              <button
                type="button"
                onClick={onClose}
+               disabled={isSubmitting}
                className="px-3 py-1.5 bg-white ring-1 ring-inset ring-admin-border border-transparent rounded-lg text-renta-700 text-xs font-semibold hover:bg-renta-50"
              >
                Cancelar
@@ -361,9 +376,9 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
              <button
                type="submit"
                disabled={isSubmitting}
-               className="px-4 py-1.5 border border-emerald-600 bg-emerald-500 rounded-lg text-white text-xs font-bold hover:bg-emerald-600 disabled:opacity-50 flex items-center gap-1.5 shadow-lg shadow-emerald-500/20"
+               className="btn btn-primary"
              >
-               <Save className="h-3.5 w-3.5" /> Ejecutar Transacción
+               <Save className="h-3.5 w-3.5" /> {isSubmitting ? 'Registrando pago…' : 'Registrar pago'}
              </button>
           </div>
         </form>
