@@ -60,10 +60,10 @@ export function CobranzasPage() {
     <p className="z-period-label"><IconCalendar size={17} aria-hidden="true" />Período activo <strong>{periodoActual || 'Consultando…'}</strong><span>· Importes según la moneda de tu cuenta</span></p>
     {error && <ViewState kind="error" title="Las cobranzas no se actualizaron" action={<button className="btn btn-outline-secondary" onClick={()=>fetchPagos(periodoActual)}>Reintentar</button>}>{error}</ViewState>}
     <div className="z-metrics" aria-busy={isLoading}>
-      <Metric label="Cobrado en el período" value={isLoading ? '—' : formatCurrency(cobrado)} icon={IconWallet} />
-      <Metric label="Saldo pendiente" value={isLoading ? '—' : formatCurrency(pendiente)} icon={IconClock} />
-      <Metric label="Total esperado" value={isLoading ? '—' : formatCurrency(esperado)} icon={IconReceipt} />
-      <Metric label="Saldos a favor" value={isLoading ? '—' : formatCurrency(aFavor)} icon={IconTrendingUp} detail={`Comisiones: ${isLoading ? '—' : formatCurrency(comisiones)}`} />
+      <Metric label="Cobrado en el período" value={(isLoading || (!!error && !pagos.length)) ? '—' : formatCurrency(cobrado)} icon={IconWallet} />
+      <Metric label="Saldo pendiente" value={(isLoading || (!!error && !pagos.length)) ? '—' : formatCurrency(pendiente)} icon={IconClock} />
+      <Metric label="Total esperado" value={(isLoading || (!!error && !pagos.length)) ? '—' : formatCurrency(esperado)} icon={IconReceipt} />
+      <Metric label="Saldos a favor" value={(isLoading || (!!error && !pagos.length)) ? '—' : formatCurrency(aFavor)} icon={IconTrendingUp} detail={`Comisiones: ${(isLoading || (!!error && !pagos.length)) ? '—' : formatCurrency(comisiones)}`} />
     </div>
     <div className="z-filterbar"><div className="z-field"><label htmlFor="cobranzas-search">Buscar inquilino o propiedad</label><input id="cobranzas-search" type="search" className="form-control" value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} placeholder="Nombre o dirección" /></div><div className="z-filters" role="group" aria-label="Filtrar cobranzas por estado">{FILTERS.map(f=><button className="z-filter" type="button" key={f.value} onClick={()=>setFiltro(f.value)} aria-pressed={filtro === f.value}>{f.label}</button>)}</div></div>
     <p className="z-results-count" role="status">{isLoading ? 'Cargando cobranzas…' : `${filtered.length} ${filtered.length === 1 ? 'contrato' : 'contratos'} en este listado`}</p>
