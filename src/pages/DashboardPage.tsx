@@ -1,6 +1,6 @@
 import { PageHeading, Metric } from '@/components/ui/ZonatiaUI';
 import { Link as RouterLink } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Building2,
   Users,
@@ -61,6 +61,7 @@ export function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isCopied, setIsCopied] = useState(false);
+  const [tourRequest, setTourRequest] = useState(0);
   const { client: eden, isReady } = useEden();
   const navigate = useNavigate();
 
@@ -158,7 +159,7 @@ export function DashboardPage() {
     return true;
   });
 
-  const shepherdSteps: ShepherdStep[] = [
+  const shepherdSteps = useMemo<ShepherdStep[]>(() => [
     {
       target: '[data-shepherd="dash-kpis"]',
       title: '📊 KPIs Estratégicos',
@@ -223,54 +224,16 @@ export function DashboardPage() {
       `,
       placement: 'top',
     },
-  ];
+  ], []);
 
   return (
-    <div className="z-agency-dashboard space-y-6 pb-8">
-      <LocalShepherd steps={shepherdSteps} storageKey={`enjoy_local_dashboard_${role}`} />
+    <div className="z-agency-dashboard">
+      <LocalShepherd steps={shepherdSteps} storageKey={`enjoy_local_dashboard_${role}`} autoStart={false} startKey={tourRequest} />
 
-      <PageHeading eyebrow="Tu jornada" title="Todo listo para empezar." description="Cobranzas, contratos y visitas: lo que necesitás para organizar el día." actions={hasPermission(['superadmin','admin']) ? <RouterLink className="btn btn-primary" to="/cobranzas">Ir a cobranzas</RouterLink> : <RouterLink className="btn btn-primary" to="/propiedades">Ver propiedades</RouterLink>} />
-      {/* Account context and public profile. */}
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 opacity-0 animate-fade-in-up">
-        {/* Public URL Share Block */}
-        {slug && (
-          <div className="bg-white border border-renta-200 shadow-sm rounded-xl p-3 flex flex-col gap-2 max-w-sm w-full md:w-auto shrink-0">
-            <div className="flex items-center gap-1.5">
-              <Link className="h-4 w-4 text-renta-500" />
-              <span className="text-xs font-bold text-renta-700 uppercase tracking-wide">
-                URL Pública de Perfil
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="flex-1 bg-renta-50 text-renta-600 text-xs py-1.5 px-3 rounded-lg border border-renta-100 truncate font-mono select-all">
-                {publicUrl}
-              </div>
-              <button
-                onClick={handleCopy}
-                className={cn(
-                  "p-2 rounded-lg transition-all flex items-center justify-center border",
-                  isCopied
-                    ? "bg-emerald-50 text-emerald-600 border-emerald-200"
-                    : "bg-white text-renta-600 border-renta-200 hover:bg-renta-50 hover:text-renta-900"
-                )}
-                title="Copiar URL"
-              >
-                {isCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              </button>
-              <a
-                href={publicUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-lg bg-white border border-renta-200 text-renta-600 hover:bg-renta-50 hover:text-renta-900 transition-all flex items-center justify-center"
-                title="Abrir perfil"
-              >
-                <ExternalLink className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-        )}
-      </div>
-
+      <PageHeading eyebrow="Tu jornada" title="Todo listo para empezar." description="Cobranzas, contratos y visitas: lo que necesitás para organizar el día." actions={<>
+        {hasPermission(['superadmin','admin']) ? <RouterLink className="btn btn-primary" to="/cobranzas">Ir a cobranzas</RouterLink> : <RouterLink className="btn btn-primary" to="/propiedades">Ver propiedades</RouterLink>}
+        <button type="button" className="btn btn-outline-secondary" onClick={() => setTourRequest(value => value + 1)}>Guía del inicio</button>
+      </>} />
       {/* ── ALERTA PERIODO DE GRACIA ── */}
       {!isLoading && !metrics?.suscripcion?.is_vip && metrics?.suscripcion?.status === 'gracia' && (() => {
         const graceEnd = new Date(metrics.suscripcion.fecha_vencimiento);
@@ -328,7 +291,7 @@ export function DashboardPage() {
       </div>
 
       {/* ── Quick Actions Section ── */}
-      <div className="space-y-4 opacity-0 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
+      <div className="z-dashboard-actions">
          <h2 className="text-sm font-bold text-renta-900 uppercase tracking-widest flex items-center gap-2">
             <Activity className="w-4 h-4 text-renta-500" /> Acciones Rápidas y Actividad
          </h2>
@@ -386,10 +349,51 @@ export function DashboardPage() {
             </button>
          </div>
       </div>
+      {/* Account context and public profile. */}
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+        {/* Public URL Share Block */}
+        {slug && (
+          <div className="bg-white border border-renta-200 shadow-sm rounded-xl p-3 flex flex-col gap-2 max-w-sm w-full md:w-auto shrink-0">
+            <div className="flex items-center gap-1.5">
+              <Link className="h-4 w-4 text-renta-500" />
+              <span className="text-xs font-bold text-renta-700 uppercase tracking-wide">
+                URL Pública de Perfil
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex-1 bg-renta-50 text-renta-600 text-xs py-1.5 px-3 rounded-lg border border-renta-100 truncate font-mono select-all">
+                {publicUrl}
+              </div>
+              <button
+                onClick={handleCopy}
+                className={cn(
+                  "p-2 rounded-lg transition-all flex items-center justify-center border",
+                  isCopied
+                    ? "bg-emerald-50 text-emerald-600 border-emerald-200"
+                    : "bg-white text-renta-600 border-renta-200 hover:bg-renta-50 hover:text-renta-900"
+                )}
+                title="Copiar URL"
+              >
+                {isCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              </button>
+              <a
+                href={publicUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 rounded-lg bg-white border border-renta-200 text-renta-600 hover:bg-renta-50 hover:text-renta-900 transition-all flex items-center justify-center"
+                title="Abrir perfil"
+              >
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Subscription summary remains available after daily work. */}
       {!isLoading && (
         metrics?.suscripcion?.is_vip ? (
-          <div data-shepherd="dash-suscripcion" className="bg-gradient-to-r from-indigo-900 to-indigo-950 p-6 rounded-2xl border border-indigo-800 shadow-xl flex items-center justify-between gap-6 opacity-0 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
+          <div data-shepherd="dash-suscripcion" className="bg-gradient-to-r from-indigo-900 to-indigo-950 p-6 rounded-2xl border border-indigo-800 shadow-xl flex items-center justify-between gap-6">
 
             <div className="flex items-center gap-4">
               <div className="h-14 w-14 rounded-2xl bg-white/10 flex items-center justify-center text-white backdrop-blur-sm border border-white/10 flex-shrink-0">
@@ -405,7 +409,7 @@ export function DashboardPage() {
             </div>
           </div>
         ) : metrics?.suscripcion && (
-          <div data-shepherd="dash-suscripcion" className="bg-gradient-to-r from-renta-900 to-renta-950 p-6 rounded-2xl border border-renta-800 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6 opacity-0 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
+          <div data-shepherd="dash-suscripcion" className="bg-gradient-to-r from-renta-900 to-renta-950 p-6 rounded-2xl border border-renta-800 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
 
             <div className="flex items-center gap-4">
               <div className="h-14 w-14 rounded-2xl bg-white/10 flex items-center justify-center text-white backdrop-blur-sm border border-white/10 flex-shrink-0">

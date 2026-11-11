@@ -17,6 +17,8 @@ export interface ShepherdStep {
 interface LocalShepherdProps {
   steps: ShepherdStep[];
   storageKey: string;
+  autoStart?: boolean;
+  startKey?: number;
 }
 
 /**
@@ -62,13 +64,13 @@ function injectProgress(tour: any, currentIndex: number, total: number) {
  * • Animación slide-up al aparecer
  * • Persistencia local vía localStorage
  */
-export function LocalShepherd({ steps, storageKey }: LocalShepherdProps) {
+export function LocalShepherd({ steps, storageKey, autoStart = true, startKey = 0 }: LocalShepherdProps) {
   const { t } = useRegion();
   const tourRef = useRef<any>(null);
 
   useEffect(() => {
     const isSeen = localStorage.getItem(storageKey) === 'true';
-    if (isSeen || steps.length === 0) return;
+    if (steps.length === 0 || (autoStart ? isSeen : startKey === 0)) return;
 
     const timer = setTimeout(() => {
       const tour = new Shepherd.Tour({
@@ -142,7 +144,7 @@ export function LocalShepherd({ steps, storageKey }: LocalShepherdProps) {
       clearTimeout(timer);
       tourRef.current?.complete();
     };
-  }, [steps, storageKey, t]);
+  }, [steps, storageKey, t, autoStart, startKey]);
 
   return null;
 }

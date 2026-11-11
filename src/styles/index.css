@@ -331,6 +331,14 @@
 }
 
 
+/* Own the section spacing: shared space-y utilities also introduce flex gaps. */
+.z-agency-dashboard{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding-bottom:8px}
+.z-agency-dashboard>.z-page-heading,.z-agency-dashboard>.z-metrics{margin:0}
+.z-agency-dashboard>.z-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.z-dashboard-actions{display:grid;gap:12px}
+.z-dashboard-actions h2{margin:0}
+@media(min-width:1600px){.z-agency-dashboard>.z-metrics{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:600px){.z-agency-dashboard>.z-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .z-agency-dashboard .admin-card,.z-agency-dashboard .admin-card-interactive{border-radius:7px;box-shadow:none}
 .z-agency-dashboard [data-shepherd="dash-suscripcion"]{background:#edf2f7;color:var(--z-ink);border:1px solid #d9e1e9;box-shadow:none;border-radius:6px}
 .z-agency-dashboard [data-shepherd="dash-suscripcion"] :is(h3,p,span){color:var(--z-ink)}
