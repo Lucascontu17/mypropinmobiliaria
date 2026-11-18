@@ -8,7 +8,6 @@ import { api as eden } from '@/services/eden';
  * const { data, error } = useSWR(['/owner', inmobiliaria_id], fetcher);
  */
 export const edenFetcher = async (url: string, params: Record<string, string> = {}) => {
-  // @ts-expect-error - Eden Treaty dynamic path
   const response = await eden[url.replace(/^\//, '')].get({
     query: {
       ...params

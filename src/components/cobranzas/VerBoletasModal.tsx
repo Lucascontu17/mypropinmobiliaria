@@ -45,7 +45,6 @@ export function VerBoletasModal({ pagoId, inquilinoNombre, onClose }: Props) {
   const fetchBoletas = async () => {
     try {
       setLoading(true);
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data, error } = await eden.admin.boletas[pagoId].get();
       if (!error && data?.data) {
         setBoletas(data.data);

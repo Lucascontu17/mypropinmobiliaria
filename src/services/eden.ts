@@ -2,9 +2,9 @@ import { treaty } from '@elysiajs/eden';
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { useMemo, useState, useEffect } from 'react';
 
-// @ts-expect-error - mypropapi types not published to npm
-import type { App } from 'mypropapi';
-
+// NOTA: La API (mypropAPI) aun no publica sus tipos como paquete 'mypropapi'.
+// Mientras tanto Eden no puede inferir las rutas y cae en el tipo de fallback
+// "Please install Elysia before using Eden". Por eso los clientes se tipan como any.
 const API_BASE = import.meta.env.VITE_API_URL || 'https://api.zonatia.com';
 
 // Alerta de seguridad para entorno Staging/Prod con API apuntando a Localhost
@@ -19,7 +19,7 @@ const FULL_API_URL = `${BASE_URL}/api/v1`;
  * Eden Client (Constant instance)
  * Uses localStorage for cases where hooks cannot be used or for legacy compatibility.
  */
-export const api = treaty<App>(FULL_API_URL, {
+export const api: any = treaty(FULL_API_URL, {
     async headers() {
         const isDev = import.meta.env.DEV;
         let region = 'AR';
@@ -78,8 +78,8 @@ export function useEden() {
                  localStorage.getItem('zonatia_audit_region') || 'AR';
   const inmobiliariaId = (user?.publicMetadata?.inmobiliaria_id as string) || '';
 
-  const client = useMemo(() => {
-    return treaty<App>(FULL_API_URL, {
+  const client: any = useMemo(() => {
+    return treaty(FULL_API_URL, {
       headers: {
         ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
         'x-inmobiliaria-id': inmobiliariaId,
@@ -88,7 +88,7 @@ export function useEden() {
       fetch: {
         credentials: 'include'
       }
-    });
+    } as any);
   }, [token, region, inmobiliariaId]);
 
   return {

@@ -40,7 +40,6 @@ export function CierrePeriodoModal({ periodoActual, deudaEstimada, saldoAFavorEs
       };
       
       toast.info('Procesando Cierre Maestro en Búnker...');
-      // @ts-expect-error - Eden Treaty dynamic path - Triggering Master Rollover (v2.0.1 Integrity Fix)
       const res = await eden.admin.pagos['cierre-maestro'].post(payload);
 
       if (res.error) throw new Error('Error al ejecutar el cierre maestro.');

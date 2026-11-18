@@ -51,6 +51,7 @@ const NAV_ITEMS: NavItem[] = [
   { dialectKey: 'nav_contratos', fallbackLabel: 'Contratos', href: '/contratos', icon: Handshake, allowedRoles: ['superadmin', 'admin'] },
   { dialectKey: 'nav_inquilinos', fallbackLabel: 'Inquilinos', href: '/inquilinos', icon: Users, allowedRoles: ['superadmin', 'admin'] },
   { dialectKey: 'nav_cobranzas', fallbackLabel: 'Cobranzas', href: '/cobranzas', icon: Wallet, allowedRoles: ['superadmin', 'admin'] },
+  { dialectKey: 'nav_cuotas_pozo', fallbackLabel: 'En Pozo', href: '/cuotas-pozo', icon: Building2, allowedRoles: ['superadmin', 'admin'] },
   { dialectKey: 'nav_proyeccion_aumentos', fallbackLabel: 'Proyección de Aumentos', href: '/cobranzas/aumentos', icon: TrendingUp, allowedRoles: ['superadmin', 'admin'] },
   { dialectKey: 'nav_marketplace', fallbackLabel: 'Marketplace', href: '/marketplace', icon: Store, allowedRoles: ['superadmin', 'admin'] },
   { dialectKey: 'nav_suscripcion', fallbackLabel: 'Mi Suscripción', href: '/suscripcion', icon: CreditCard, allowedRoles: ['superadmin', 'admin'] },

@@ -21,9 +21,7 @@ export function ContratoFormPage() {
   const fetchData = async () => {
     try {
       const [resProps, resInqs] = await Promise.all([
-        // @ts-expect-error - Eden Treaty dynamic path
         client.admin.propiedades.get(),
-        // @ts-expect-error - Eden Treaty dynamic path
         client.admin.inquilinos.get()
       ]);
 

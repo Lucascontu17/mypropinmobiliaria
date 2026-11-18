@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { PropertyForm } from '@/components/propiedades/PropertyForm';
+import { EdificioPozoForm } from '@/components/propiedades/EdificioPozoForm';
 import { ArrowLeft, Loader2, AlertTriangle } from 'lucide-react';
 import { useEden } from '@/services/eden';
 import { useInmobiliaria } from '@/hooks/useInmobiliaria';
 import { useApi } from '@/hooks/useApi';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 
 export function PropiedadFormPage() {
   const navigate = useNavigate();
@@ -21,6 +23,7 @@ export function PropiedadFormPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   const isEditing = Boolean(id && id !== 'nueva');
+  const [modo, setModo] = useState<'propiedad' | 'edificio-pozo'>('propiedad');
 
   useEffect(() => {
     if (isReady) {
@@ -33,7 +36,6 @@ export function PropiedadFormPage() {
     setIsLoading(true);
     try {
       // 1. Fetch Owners
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data: ownersRes, error: ownersErr } = await client.admin.owners.get();
       if (!ownersErr && ownersRes) {
         if (Array.isArray(ownersRes.owners)) {
@@ -149,22 +151,50 @@ export function PropiedadFormPage() {
         </button>
         <div>
           <h1 className="text-2xl font-bold text-renta-950 font-jakarta">
-             {isEditing ? 'Editar Propiedad' : 'Nueva Propiedad'}
+             {isEditing ? 'Editar Propiedad' : modo === 'edificio-pozo' ? 'Nuevo Edificio en Pozo' : 'Nueva Propiedad'}
           </h1>
           <p className="text-sm text-renta-600 font-inter mt-1">
-             Complete la Ficha Técnica para el Inventario.
+             {isEditing ? 'Complete la Ficha Técnica para el Inventario.' : modo === 'edificio-pozo' ? 'Cargá el edificio y sus unidades funcionales.' : 'Complete la Ficha Técnica para el Inventario.'}
           </p>
         </div>
       </div>
 
-      <PropertyForm 
-        initialData={property}
-        initialDraftId={borradorId}
-        owners={owners}
-        tenantId={inmobiliaria_id}  // garantizado no-undefined por el guard de arriba
-        onCancel={() => navigate('/propiedades')}
-        onSubmitSuccess={() => navigate('/propiedades')}
-      />
+      {!isEditing && (
+        <div className="flex gap-2 bg-white p-2 rounded-xl ring-1 ring-inset ring-admin-border border-transparent w-fit">
+          <button
+            type="button"
+            onClick={() => setModo('propiedad')}
+            className={cn("px-4 py-2 rounded-lg text-sm font-bold transition-colors", modo === 'propiedad' ? "bg-renta-900 text-white" : "text-renta-600 hover:bg-renta-50")}
+          >
+            Propiedad individual
+          </button>
+          <button
+            type="button"
+            onClick={() => setModo('edificio-pozo')}
+            className={cn("px-4 py-2 rounded-lg text-sm font-bold transition-colors", modo === 'edificio-pozo' ? "bg-renta-900 text-white" : "text-renta-600 hover:bg-renta-50")}
+          >
+            Edificio en pozo
+          </button>
+        </div>
+      )}
+
+      {modo === 'edificio-pozo' && !isEditing ? (
+        <EdificioPozoForm 
+          owners={owners}
+          tenantId={inmobiliaria_id}
+          onCancel={() => navigate('/propiedades')}
+          onSubmitSuccess={() => navigate('/propiedades')}
+        />
+      ) : (
+        <PropertyForm 
+          initialData={property}
+          initialDraftId={borradorId}
+          owners={owners}
+          tenantId={inmobiliaria_id}  // garantizado no-undefined por el guard de arriba
+          onCancel={() => navigate('/propiedades')}
+          onSubmitSuccess={() => navigate('/propiedades')}
+        />
+      )}
     </div>
   );
 }

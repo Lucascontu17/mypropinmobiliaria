@@ -467,7 +467,6 @@ export default function VisitasPage() {
     if (!isReady || !canReassign) return;
     const fetchVendedores = async () => {
       try {
-        // @ts-expect-error - Eden Treaty dynamic path
         const { data, error } = await client.admin.equipo.get();
         if (!error && data) {
           const miembros = (data as any)?.miembros ?? [];
@@ -486,7 +485,6 @@ export default function VisitasPage() {
 
   const getVisitasFn = async () => {
     if (!isReady) return [];
-    // @ts-expect-error - Eden Treaty dynamic path
     const { data, error } = await client.admin.visitas.get();
     if (error) {
       console.error('[VISITAS] Error fetching:', error);

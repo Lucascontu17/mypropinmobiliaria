@@ -116,7 +116,6 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
     if (!clientSearch) return;
     setIsLinking(true);
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data, error } = await eden.admin.clients.search[clientSearch].get();
       
       if (error || !data?.success) {
@@ -216,7 +215,6 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
         
         if (foundClient) {
           console.log('🔗 Vinculando Cliente Global Existente:', foundClient.id);
-          // @ts-expect-error - Eden Treaty dynamic path
           const { data: linkData, error: linkError } = await eden.admin.clients.activate[foundClient.id].patch({
             inmobiliaria_id: inmobiliaria_id!,
             dni: data.nuevo_inquilino.dni
@@ -294,7 +292,6 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
 
       console.table(contratoPayload);
 
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data: result, error: contratoError } = await eden.admin.contratos.post(contratoPayload);
       
       if (contratoError) {

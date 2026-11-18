@@ -70,7 +70,6 @@ export function PropiedadesPage() {
         }
 
         // Fetch owners for the CloseSale flow
-        // @ts-expect-error - Eden Treaty dynamic path
         const { data: ownersData, error: ownersError } = await eden.admin.owners.get();
         if (!ownersError && ownersData) {
           const ownerList = ownersData?.owners ?? [];
@@ -111,7 +110,6 @@ export function PropiedadesPage() {
     if (role !== 'admin' && role !== 'superadmin') return;
     const fetchVendedores = async () => {
       try {
-        // @ts-expect-error - Eden Treaty dynamic path
         const { data, error } = await eden.admin.equipo.get();
         if (!error && data) {
           const miembros = (data as any)?.miembros ?? [];
@@ -138,7 +136,6 @@ export function PropiedadesPage() {
     if (!boosterModal || boosterPuntos <= 0) return;
     setIsAssigning(true);
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data, error } = await eden.admin.propiedades[boosterModal.uid].booster.post({ puntos: boosterPuntos });
       
       if (error) throw new Error((error as any).value?.error || 'Error al aplicar booster');
@@ -165,7 +162,6 @@ export function PropiedadesPage() {
     setIsAssigningVendedor(true);
     try {
       const sel = vendedores.find((v) => v.id === assignVendedorId);
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data, error } = await eden.admin.propiedades[assignModal.uid].vendedor.patch({
         vendedor_id: sel?.id ?? null,
         vendedor_nombre: sel?.nombre ?? null,
@@ -435,8 +431,21 @@ export function PropiedadesPage() {
                 filteredProperties?.map((p) => (
                    <tr key={p?.uid_prop} className="hover:bg-admin-surface-hover transition-colors group">
                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2 font-medium text-renta-950">
-                           <Home className="h-4 w-4 text-renta-400" /> {p?.direccion || p?.titulo || 'Sin dirección'}
+                        <div className="flex items-center gap-2 font-medium text-renta-950 flex-wrap">
+                           <Home className="h-4 w-4 text-renta-400 shrink-0" />
+                           <span>{p?.direccion || p?.titulo || 'Sin dirección'}</span>
+                           {p?.piso && <span className="text-xs text-renta-500 font-normal">· Piso {p.piso}</span>}
+                           {p?.departamento_unidad && <span className="text-xs text-renta-500 font-normal">{p.departamento_unidad}</span>}
+                           {p?.es_edificio_pozo && (
+                             <span className="text-[10px] font-bold uppercase tracking-wider bg-renta-900 text-white px-2 py-0.5 rounded-full">
+                               Edificio en Pozo
+                             </span>
+                           )}
+                           {p?.edificio_id && (
+                             <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">
+                               Unidad en Pozo
+                             </span>
+                           )}
                         </div>
                         <div className="text-[10px] text-renta-500 mt-0.5 uppercase tracking-wider">{p?.propietario_nombre || 'Sin propietario'}</div>
                         <div className="text-[10px] text-blue-600 mt-0.5 flex items-center gap-1">
@@ -573,7 +582,6 @@ export function PropiedadesPage() {
                                if (!confirmar) return;
 
                                try {
-                                 // @ts-expect-error - Eden Treaty dynamic path
                                  const { data, error: deleteError } = await eden.admin.propiedades[p.uid_prop].delete();
 
                                  if (deleteError) {

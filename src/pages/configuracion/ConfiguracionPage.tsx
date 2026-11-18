@@ -257,7 +257,6 @@ export function ConfiguracionPage() {
 
     setIsDeleting(true);
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { error } = await client.admin.cuenta.delete();
 
       if (error) {

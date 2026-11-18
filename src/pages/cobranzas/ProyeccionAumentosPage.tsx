@@ -76,7 +76,6 @@ export function ProyeccionAumentosPage() {
   const fetchData = async (p: string) => {
     setIsLoading(true);
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data: res, error } = await eden.admin['cobranzas']['proyeccion-aumentos'].get({
         query: { periodo: p },
       });
@@ -108,7 +107,6 @@ export function ProyeccionAumentosPage() {
       return;
     }
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { error } = await eden.admin['cobranzas']['proyeccion-aumentos']['ajustar'].post({
         contrato_id: p.contrato_id,
         periodo: p.periodo_proyectado,

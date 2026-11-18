@@ -47,6 +47,13 @@ export const propertySchema = z.object({
     .min(0)
     .max(60, "El límite máximo es 60 imágenes por propiedad."),
 
+  // Planos PDF (por unidad en edificios en pozo)
+  planos: z.array(fileSchema)
+    .min(0)
+    .max(20, "El límite máximo es 20 planos por unidad.")
+    .optional()
+    .default([]),
+
   // Detalles Técnicos (v1.9.0 Bunker Expansion)
   mts2: z.coerce.string().min(1, "La superficie es requerida"),
   habitaciones: z.coerce.number().int().min(0, "Mínimo 0 habitaciones"),
@@ -67,6 +74,15 @@ export const propertySchema = z.object({
     z.enum(["fijo", "variable"]).nullable().optional()
   ),
   valor_abl: z.coerce.string().optional(),
+
+  // Construcción en pozo
+  es_edificio_pozo: z.boolean().optional(),
+  edificio_id: z.string().uuid().nullable().optional(),
+  valor_compra_pozo: z.coerce.string().optional().nullable(),
+  comprador_id: z.string().uuid().nullable().optional(),
+  forma_pago_pozo: z.enum(["contado", "cuotas"]).nullable().optional(),
+  cantidad_cuotas: z.coerce.number().int().min(1).nullable().optional(),
+  usa_credito_bancario: z.boolean().optional(),
   
   status: z.enum(["DISPONIBLE", "ALQUILADA", "VENTA", "RESERVADA", "VENDIDA"]).default("DISPONIBLE"),
   titulo: z.string().optional().nullable(),
@@ -134,6 +150,39 @@ export interface PropertyResponse {
   tipo_abl?: "fijo" | "variable" | null;
   valor_abl?: string | null;
 
+  // Construcción en pozo
+  es_edificio_pozo?: boolean;
+  edificio_id?: string | null;
+  valor_compra_pozo?: string | null;
+  comprador_id?: string | null;
+  forma_pago_pozo?: "contado" | "cuotas" | null;
+  cantidad_cuotas?: number | null;
+  usa_credito_bancario?: boolean;
+  planos?: string[];
+
   created_at: string;
   updated_at: string;
+}
+
+export interface UnidadPozo {
+  uid_prop?: string;
+  piso: string;
+  departamento_unidad: string;
+  valor_compra_pozo: string;
+  mts2: string;
+  habitaciones: number;
+  banos: number;
+  ambientes: number;
+  cocheras: number;
+  has_expensas: boolean;
+  valor_expensas: string;
+  has_abl: boolean;
+  tipo_abl: "fijo" | "variable" | "";
+  valor_abl: string;
+  planos: Array<File | string>;
+  status?: "DISPONIBLE" | "RESERVADA" | "VENDIDA";
+  comprador_id?: string | null;
+  forma_pago_pozo?: "contado" | "cuotas" | null;
+  cantidad_cuotas?: number | null;
+  usa_credito_bancario?: boolean;
 }
