@@ -27,7 +27,6 @@ import { cn } from '@/lib/utils';
 import { useInmobiliaria } from '@/hooks/useInmobiliaria';
 import { useRegion } from '@/hooks/useRegion';
 import { useEden } from '@/services/eden';
-import { useNavigate } from 'react-router-dom';
 import { LocalShepherd, type ShepherdStep } from '@/components/shepherd/LocalShepherd';
 
 interface StatCardProps {
@@ -63,7 +62,6 @@ export function DashboardPage() {
   const [isCopied, setIsCopied] = useState(false);
   const [tourRequest, setTourRequest] = useState(0);
   const { client: eden, isReady } = useEden();
-  const navigate = useNavigate();
 
   const publicUrl = slug ? `https://zonatia.com/profile/${slug}` : '';
 
@@ -230,7 +228,7 @@ export function DashboardPage() {
     <div className="z-agency-dashboard">
       <LocalShepherd steps={shepherdSteps} storageKey={`enjoy_local_dashboard_${role}`} autoStart={false} startKey={tourRequest} />
 
-      <PageHeading eyebrow="Tu jornada" title="Todo listo para empezar." description="Cobranzas, contratos y visitas: lo que necesitás para organizar el día." actions={<>
+      <PageHeading eyebrow="Escritorio" title="Resumen de la inmobiliaria" description="Cobranzas, contratos y visitas: lo que necesitás para organizar el día." actions={<>
         {hasPermission(['superadmin','admin']) ? <RouterLink className="btn btn-primary" to="/cobranzas">Ir a cobranzas</RouterLink> : <RouterLink className="btn btn-primary" to="/propiedades">Ver propiedades</RouterLink>}
         <button type="button" className="btn btn-outline-secondary" onClick={() => setTourRequest(value => value + 1)}>Guía del inicio</button>
       </>} />
@@ -290,65 +288,22 @@ export function DashboardPage() {
         )}
       </div>
 
-      {/* ── Quick Actions Section ── */}
-      <div className="z-dashboard-actions">
-         <h2 className="text-sm font-bold text-renta-900 uppercase tracking-widest flex items-center gap-2">
-            <Activity className="w-4 h-4 text-renta-500" /> Acciones Rápidas y Actividad
-         </h2>
-
-         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Visitas de Hoy */}
-            <button
-              onClick={() => navigate('/visitas')}
-              className="flex items-center justify-between p-4 bg-white ring-1 ring-inset ring-admin-border border-transparent rounded-2xl hover:border-renta-300 hover:shadow-md transition-all group"
-            >
-               <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
-                     <Calendar className="w-5 h-5" />
-                  </div>
-                  <div className="text-left">
-                     <p className="text-xs font-bold text-renta-400 uppercase tracking-tighter">Visitas de Hoy</p>
-                     <p className="text-lg font-black text-renta-950">{isLoading ? '...' : (metrics?.visitasHoy || 0)} <span className="text-xs font-medium text-renta-500">agendadas</span></p>
-                  </div>
-               </div>
-               <ChevronRight className="w-5 h-5 text-renta-300 group-hover:text-renta-600 group-hover:translate-x-1 transition-all" />
-            </button>
-
-            {/* Cobros Pendientes */}
-            <button
-              onClick={() => navigate('/cobranzas')}
-              className="flex items-center justify-between p-4 bg-white ring-1 ring-inset ring-admin-border border-transparent rounded-2xl hover:border-emerald-300 hover:shadow-md transition-all group"
-            >
-               <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
-                     <DollarSign className="w-5 h-5" />
-                  </div>
-                  <div className="text-left">
-                     <p className="text-xs font-bold text-renta-400 uppercase tracking-tighter">Cobranzas</p>
-                     <p className="text-sm font-bold text-renta-950">Gestionar Pagos</p>
-                  </div>
-               </div>
-               <ChevronRight className="w-5 h-5 text-renta-300 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all" />
-            </button>
-
-            {/* Nuevo Contrato */}
-            <button
-              onClick={() => navigate('/contratos')}
-              className="flex items-center justify-between p-4 bg-renta-950 border border-renta-900 rounded-2xl hover:bg-renta-800 hover:shadow-lg transition-all group"
-            >
-               <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-renta-800 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-                     <PlusCircle className="w-5 h-5" />
-                  </div>
-                  <div className="text-left">
-                     <p className="text-xs font-bold text-renta-200/50 uppercase tracking-tighter">Operación</p>
-                     <p className="text-sm font-bold text-white">Nuevo Contrato</p>
-                  </div>
-               </div>
-               <ChevronRight className="w-5 h-5 text-renta-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
-            </button>
-         </div>
-      </div>
+      <section className="z-dashboard-actions" data-shepherd="dash-acciones" aria-labelledby="daily-actions">
+        <h2 id="daily-actions">Accesos rápidos</h2>
+        <div className="z-action-list">
+          <RouterLink to="/visitas">
+            <Calendar aria-hidden="true" /><span>Visitas de hoy<small>{isLoading ? 'Cargando…' : `${metrics?.visitasHoy ?? 0} agendadas`}</small></span><ChevronRight aria-hidden="true" />
+          </RouterLink>
+          {hasPermission(['superadmin', 'admin']) && <>
+            <RouterLink to="/cobranzas">
+              <Wallet aria-hidden="true" /><span>Gestionar pagos<small>Cobranzas</small></span><ChevronRight aria-hidden="true" />
+            </RouterLink>
+            <RouterLink to="/contratos/nuevo">
+              <PlusCircle aria-hidden="true" /><span>Nuevo contrato<small>Cartera</small></span><ChevronRight aria-hidden="true" />
+            </RouterLink>
+          </>}
+        </div>
+      </section>
       {/* Account context and public profile. */}
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         {/* Public URL Share Block */}

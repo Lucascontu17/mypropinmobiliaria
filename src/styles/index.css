@@ -354,3 +354,32 @@
 .z-payments-mobile .z-payment-actions{margin-top:18px}.z-payment-dialog{max-height:calc(100dvh - 32px);overflow-y:auto}
 .z-payment-dialog input,.z-payment-dialog select{min-height:42px!important;font-size:14px!important}.z-payment-dialog label{font-size:13px!important}
 @media(max-width:1000px){.z-payments-desktop{display:none!important}.z-payments-mobile{display:block}}
+
+.z-dashboard-actions {
+  background: white;
+  border: 1px solid var(--z-line);
+  border-radius: 7px;
+  gap: 0;
+}
+.z-dashboard-actions h2 { font-size: 16px; font-weight: 650; padding: 14px 18px; }
+.z-action-list { display: flex; flex-wrap: wrap; border-top: 1px solid var(--z-line); }
+.z-action-list a {
+  flex: 1 1 160px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  color: var(--z-primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+.z-action-list a:hover { background: var(--z-tint); }
+.z-action-list a:focus-visible { outline-offset: -3px; }
+.z-action-list svg { width: 19px; flex: none; }
+.z-action-list svg:last-child { margin-left: auto; width: 15px; }
+.z-action-list small { color: var(--z-muted); display: block; font-size: 12px; font-weight: 400; }
+@media (max-width: 600px) {
+  .z-action-list { flex-direction: column; }
+  .z-action-list a { flex: auto; }
+  .z-action-list a + a { border-top: 1px solid var(--z-line); }
+}

@@ -1,9 +1,37 @@
-import { useEffect, useRef, useState, type ReactNode, type ElementType } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type ElementType } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { IconMenu2, IconX, IconArrowUpRight, IconBuildingEstate, IconLoader2, IconAlertCircle, IconInbox, IconLogout } from '@tabler/icons-react';
+import { IconMenu2, IconX, IconChevronDown, IconBuildingEstate, IconLoader2, IconAlertCircle, IconInbox, IconLogout } from '@tabler/icons-react';
 
 export interface NavigationItem { href: string; label: string; icon: ElementType; tour?: string; end?: boolean; }
 export interface NavigationGroup { label: string; items: NavigationItem[]; }
+
+function MenuSection({ group, home }: { group: NavigationGroup; home: string }) {
+  const [expanded, setExpanded] = useState(true);
+  const listId = useId();
+  const location = useLocation();
+  const containsCurrent = group.items.some(item =>
+    location.pathname === item.href || (!(item.end ?? item.href === home) && location.pathname.startsWith(item.href + '/'))
+  );
+  useEffect(() => {
+    if (containsCurrent) setExpanded(true);
+  }, [location.pathname, containsCurrent]);
+
+  return (
+    <div className="z-nav-group">
+      <button type="button" className="z-nav-group-toggle" aria-expanded={expanded}
+        aria-controls={listId} onClick={() => setExpanded(!expanded)}>
+        {group.label}<IconChevronDown size={15} aria-hidden="true" />
+      </button>
+      <div id={listId} hidden={!expanded}>
+        {group.items.map(({ href, label, icon: Icon, tour, end }) => (
+          <NavLink className="z-nav-link" data-shepherd={tour} to={href} key={href} end={end ?? href === home}>
+            <Icon size={18} stroke={1.7} aria-hidden="true" /><span>{label}</span>
+          </NavLink>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /** Presentational shell. Callers filter destinations using their existing role checks. */
 export function Workspace({ title, account, home, groups, children, actions, footer, logo, onSignOut }: {
@@ -57,8 +85,12 @@ export function Workspace({ title, account, home, groups, children, actions, foo
     <aside ref={drawer} id="workspace-navigation" className={`z-sidebar ${open ? 'is-open' : ''}`} role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label={`Navegación de ${title}`}>
       <div className="z-brand-row"><Link className="z-brand" to={home}>{logo ? <img src={logo} alt="" /> : <span className="z-brand-mark" aria-hidden="true"><IconBuildingEstate size={24} stroke={1.5} /></span>}<span>Zonatia<small>{title}</small></span></Link><button className="btn z-icon-button z-mobile-only" type="button" onClick={close} aria-label="Cerrar menú"><IconX size={21} /></button></div>
       {account && <div className="z-workspace-account"><span className="z-account-dot" />{account}</div>}
-      <nav className="z-navigation" aria-label="Secciones">{groups.filter(group => group.items.length).map(group => <div className="z-nav-group" key={group.label}><p>{group.label}</p>{group.items.map(({ href, label, icon: Icon, tour, end }) => <NavLink className="z-nav-link" data-shepherd={tour} to={href} key={href} end={end ?? href === home}><Icon size={20} stroke={1.6} aria-hidden="true" /><span>{label}</span><IconArrowUpRight className="z-nav-arrow" size={15} aria-hidden="true" /></NavLink>)}</div>)}</nav>
-      <div className="z-nav-footer">{footer}<button className="z-signout" type="button" onClick={onSignOut}><IconLogout size={19} aria-hidden="true" />Cerrar sesión</button><span className="z-nav-caption">Gestión inmobiliaria</span></div>
+      <nav className="z-navigation" aria-label="Secciones">
+        {groups.filter(group => group.items.length > 0).map(group => (
+          <MenuSection key={group.label} group={group} home={home} />
+        ))}
+      </nav>
+      <div className="z-nav-footer">{footer}<button className="z-signout" type="button" onClick={onSignOut}><IconLogout size={19} aria-hidden="true" />Cerrar sesión</button></div>
     </aside>
     <div className="z-workspace-body" inert={open ? true : undefined}>
       <header className="z-topbar"><div className="z-topbar-context"><button ref={trigger} className="btn z-icon-button z-mobile-only" type="button" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-expanded={open} aria-controls="workspace-navigation"><IconMenu2 size={22} /></button><span>{title}</span><span className="z-breadcrumb-divider" aria-hidden="true">/</span><strong>{current?.label || 'Inicio'}</strong></div><div className="z-topbar-actions">{actions}</div></header>
