@@ -185,11 +185,26 @@ body { margin:0; min-width:320px; background:var(--z-paper); color:var(--z-ink);
 .z-sidebar .z-nav-footer { border-color: #394357; padding: 12px 8px 0; gap: 2px; }
 .z-sidebar .z-signout { color: #d9e4f4; }
 .z-sidebar .z-signout:hover { color: white; text-decoration: underline; }
-.z-topbar { min-height: 54px; }
+.z-topbar {
+  /* The upper breathing room scrolls away; the controls remain in reach. */
+  --header-reveal: 22px;
+  position: sticky;
+  top: calc(0px - var(--header-reveal));
+  z-index: 35;
+  min-height: calc(62px + var(--header-reveal));
+  padding-block: calc(10px + var(--header-reveal)) 10px;
+}
+.z-topbar-context strong {
+  font-size: clamp(1.12rem, 1.6vw, 1.5rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
 .z-workspace .z-page-heading h1, .z-workspace .portal-page-heading h1 {
   font-family: var(--tblr-font-sans-serif);
   font-weight: 650;
-  font-size: clamp(25px, 2.3vw, 32px);
+  font-size: clamp(2rem, 1.4rem + 1.9vw, 3.1rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
   letter-spacing: -.035em;
 }
 .z-page-heading, .portal-page-heading { padding-bottom: 18px; border-bottom: 1px solid var(--z-line); }
@@ -200,5 +215,6 @@ body { margin:0; min-width:320px; background:var(--z-paper); color:var(--z-ink);
 .z-workspace tbody tr:nth-child(even) { background-color: #f8faff; }
 .z-workspace tbody tr:hover { background-color: #edf2fb; }
 @media (max-width: 900px) {
+  .z-topbar { --header-reveal: 10px; }
   .z-sidebar .z-nav-link, .z-nav-group-toggle { min-height: 44px; }
 }
