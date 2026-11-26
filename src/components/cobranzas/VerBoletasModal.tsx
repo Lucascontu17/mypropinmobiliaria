@@ -18,7 +18,7 @@ interface Props {
 const ICON_MAP: Record<string, React.ReactNode> = {
   LUZ: <Zap className="h-5 w-5 text-amber-500" />,
   GAS: <Flame className="h-5 w-5 text-orange-500" />,
-  AGUA: <Droplets className="h-5 w-5 text-blue-500" />,
+  AGUA: <Droplets className="h-5 w-5 text-emerald-500" />,
 };
 
 const LABEL_MAP: Record<string, string> = {
@@ -30,7 +30,7 @@ const LABEL_MAP: Record<string, string> = {
 const COLOR_MAP: Record<string, string> = {
   LUZ: 'border-amber-200 bg-amber-50/50',
   GAS: 'border-orange-200 bg-orange-50/50',
-  AGUA: 'border-blue-200 bg-blue-50/50',
+  AGUA: 'border-emerald-200 bg-emerald-50/50',
 };
 
 export function VerBoletasModal({ pagoId, inquilinoNombre, onClose }: Props) {

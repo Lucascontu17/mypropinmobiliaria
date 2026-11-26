@@ -12,7 +12,7 @@ export function LoginPage() {
       <div className="absolute bottom-[-10%] left-[-10%] w-[400px] h-[400px] bg-emerald-100/20 rounded-full blur-3xl animate-pulse" />
 
       <div className="w-full max-w-[440px] relative z-10">
-        <div className="luxury-glass rounded-[40px] p-10 border border-white/50 shadow-2xl shadow-renta-950/5">
+        <div className="luxury-glass rounded-xl p-10 border border-white/50 shadow-2xl shadow-renta-950/5">
           {/* Logo superior */}
           <div className="mb-10 text-center flex flex-col items-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-renta-950 shadow-xl shadow-renta-950/20 mb-6 group transition-transform hover:scale-110">

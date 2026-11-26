@@ -179,7 +179,7 @@ export function InquilinosPage() {
                       <div className="flex flex-col">
                         <span className="font-medium text-renta-950">{t?.nombre || 'Sin nombre'}</span>
                         {t?.status === 'CLIENT' && (
-                          <span className="text-[10px] font-bold text-blue-600 uppercase tracking-tighter">Potencial Inquilino</span>
+                          <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-tighter">Potencial Inquilino</span>
                         )}
                       </div>
                     </td>

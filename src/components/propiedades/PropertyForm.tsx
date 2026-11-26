@@ -591,7 +591,7 @@ export function PropertyForm({ initialData, initialDraftId, owners, tenantId, on
                     className={cn(
                       "w-full rounded-xl border bg-white px-4 py-2.5 text-sm focus:outline-none font-bold focus:ring-1",
                       currentStatus === 'DISPONIBLE' && "text-green-700 bg-green-50 border-green-200",
-                      currentStatus === 'ALQUILADA' && "text-blue-700 bg-blue-50 border-blue-200",
+                      currentStatus === 'ALQUILADA' && "text-emerald-700 bg-emerald-50 border-emerald-200",
                       currentStatus === 'RESERVADA' && "text-yellow-700 bg-yellow-50 border-yellow-200",
                       currentStatus === 'VENDIDA' && "text-gray-700 bg-gray-50 border-gray-300",
                       currentStatus === 'VENTA' && "text-orange-700 bg-orange-50 border-orange-200"
@@ -679,9 +679,9 @@ export function PropertyForm({ initialData, initialDraftId, owners, tenantId, on
             </div>
 
             {/* SECCIÓN DE PUBLICACIÓN: Título y Descripción (obligatorios solo en DISPONIBLE) */}
-            <div id="datos-publicacion" className="bg-blue-50/30 p-5 rounded-2xl border border-blue-200 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+            <div id="datos-publicacion" className="bg-emerald-50/30 p-5 rounded-2xl border border-emerald-200 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
-                   <h3 className="text-sm font-jakarta font-bold text-blue-900 flex items-center gap-2">
+                   <h3 className="text-sm font-jakarta font-bold text-emerald-900 flex items-center gap-2">
                       <Tag className="h-4 w-4" /> Datos de Publicación (Landing Page)
                    </h3>
                    <div className="flex flex-col items-end gap-1">
@@ -690,7 +690,7 @@ export function PropertyForm({ initialData, initialDraftId, owners, tenantId, on
                           value={aiTone}
                           onChange={(e) => setAiTone(e.target.value)}
                           disabled={!hasAiCopilot}
-                          className="text-xs border-blue-200 bg-white rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 text-blue-900 font-medium disabled:opacity-50"
+                          className="text-xs border-emerald-200 bg-white rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-300 text-emerald-900 font-medium disabled:opacity-50"
                         >
                            <option value="Lujoso y Profesional">💎 Lujoso</option>
                            <option value="Dinámico y Juvenil">🚀 Dinámico</option>
@@ -704,7 +704,7 @@ export function PropertyForm({ initialData, initialDraftId, owners, tenantId, on
                           className={cn(
                             "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition-all",
                             hasAiCopilot 
-                              ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700" 
+                              ? "bg-gradient-to-r from-emerald-600 to-emerald-600 text-white hover:from-emerald-700 hover:to-emerald-700"
                               : "bg-gray-200 text-gray-400 cursor-not-allowed"
                           )}
                         >
@@ -713,7 +713,7 @@ export function PropertyForm({ initialData, initialDraftId, owners, tenantId, on
                         </button>
                      </div>
                      {hasAiCopilot ? (
-                       <p className="text-[9px] text-blue-600/70 font-medium italic">
+                       <p className="text-[9px] text-emerald-600/70 font-medium italic">
                          ✨ Costo por uso: {currentMoneda} {aiPrice} (se cargará a tu cuenta)
                        </p>
                      ) : (
@@ -725,20 +725,20 @@ export function PropertyForm({ initialData, initialDraftId, owners, tenantId, on
                 </div>
                 <div className="grid grid-cols-1 gap-4">
                   <div className="space-y-1.5">
-                     <label className="text-sm font-semibold text-blue-900">Título Atractivo {currentStatus === 'DISPONIBLE' ? <span className="text-red-500">*</span> : <span className="text-blue-400/70 font-normal text-xs">(opcional)</span>}</label>
+                     <label className="text-sm font-semibold text-emerald-900">Título Atractivo {currentStatus === 'DISPONIBLE' ? <span className="text-red-500">*</span> : <span className="text-emerald-400/70 font-normal text-xs">(opcional)</span>}</label>
                      <input 
                        {...register('titulo')} 
-                       className={cn("w-full rounded-xl border bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-1 transition-all text-renta-950 font-semibold", errors.titulo ? "border-red-400" : "border-blue-200 focus:border-blue-400 focus:ring-blue-100")} 
+                       className={cn("w-full rounded-xl border bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-1 transition-all text-renta-950 font-semibold", errors.titulo ? "border-red-400" : "border-emerald-200 focus:border-emerald-400 focus:ring-emerald-100")}
                        placeholder="Ej: Espectacular Semipiso con Vista al Río" 
                      />
                      {errors.titulo && <p className="text-xs text-red-500 font-medium">{errors.titulo.message}</p>}
                   </div>
                   <div className="space-y-1.5">
-                     <label className="text-sm font-semibold text-blue-900">Descripción Detallada {currentStatus === 'DISPONIBLE' ? <span className="text-red-500">*</span> : <span className="text-blue-400/70 font-normal text-xs">(opcional)</span>}</label>
+                     <label className="text-sm font-semibold text-emerald-900">Descripción Detallada {currentStatus === 'DISPONIBLE' ? <span className="text-red-500">*</span> : <span className="text-emerald-400/70 font-normal text-xs">(opcional)</span>}</label>
                      <textarea 
                        {...register('descripcion')} 
                        rows={4} 
-                       className={cn("w-full rounded-xl border bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-1 transition-all text-renta-950", errors.descripcion ? "border-red-400" : "border-blue-200 focus:border-blue-400 focus:ring-blue-100")} 
+                       className={cn("w-full rounded-xl border bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-1 transition-all text-renta-950", errors.descripcion ? "border-red-400" : "border-emerald-200 focus:border-emerald-400 focus:ring-emerald-100")}
                        placeholder="Describe las mejores características de la propiedad..." 
                      />
                      {errors.descripcion && <p className="text-xs text-red-500 font-medium">{errors.descripcion.message}</p>}
@@ -1100,8 +1100,8 @@ export function PropertyForm({ initialData, initialDraftId, owners, tenantId, on
       {pendingStatusChange && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-renta-950/60 backdrop-blur-sm animate-fade-in">
            <div className="bg-white p-6 rounded-3xl max-w-md w-full shadow-2xl animate-slide-up">
-              <div className="flex items-center gap-3 mb-4 text-blue-600">
-                 <div className="p-3 bg-blue-50 rounded-full">
+              <div className="flex items-center gap-3 mb-4 text-emerald-600">
+                 <div className="p-3 bg-emerald-50 rounded-full">
                     <Tag className="w-6 h-6" />
                  </div>
                  <h3 className="text-xl font-jakarta font-bold text-renta-950">Publicar Propiedad</h3>
@@ -1126,8 +1126,8 @@ export function PropertyForm({ initialData, initialDraftId, owners, tenantId, on
                          const element = document.getElementById('datos-publicacion');
                          if (element) {
                            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                           element.classList.add('ring-4', 'ring-blue-100');
-                           setTimeout(() => element.classList.remove('ring-4', 'ring-blue-100'), 2000);
+                           element.classList.add('ring-4', 'ring-emerald-100');
+                           setTimeout(() => element.classList.remove('ring-4', 'ring-emerald-100'), 2000);
                          }
                       }, 150);
                    }} 

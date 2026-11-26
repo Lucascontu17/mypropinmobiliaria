@@ -107,7 +107,7 @@ export function NotificationsPopover() {
                     <div className={cn(
                       "mt-0.5 rounded-lg p-2",
                       ticket.status === 'pendiente' ? "bg-amber-50 text-amber-600" : 
-                      ticket.status === 'en_curso' ? "bg-blue-50 text-blue-600" :
+                      ticket.status === 'en_curso' ? "bg-emerald-50 text-emerald-600" :
                       "bg-emerald-50 text-emerald-600"
                     )}>
                       {ticket.status === 'en_curso' ? <MessageSquare className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}

@@ -113,7 +113,7 @@ export function VisitasView({
         </div>
         
         {/* Luxury Tab Switcher */}
-        <div className="bg-slate-100/50 p-1.5 rounded-[22px] flex items-center gap-1 border border-slate-200/60 backdrop-blur-sm self-start md:self-center">
+        <div className="bg-slate-100/50 p-1.5 rounded-xl flex items-center gap-1 border border-slate-200/60 backdrop-blur-sm self-start md:self-center">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -122,7 +122,7 @@ export function VisitasView({
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "relative flex items-center gap-2.5 px-5 py-2.5 rounded-[18px] text-sm font-bold transition-all duration-300",
+                  "relative flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-300",
                   isActive 
                     ? "bg-white text-renta-950 shadow-sm shadow-renta-900/5 border border-slate-200/50" 
                     : "text-slate-500 hover:text-slate-700 hover:bg-white/50"
@@ -159,7 +159,7 @@ export function VisitasView({
             </div>
 
             {solicitudes.length === 0 ? (
-              <div className="bg-white border border-dashed border-slate-200 rounded-[32px] p-20 text-center shadow-sm">
+              <div className="bg-white border border-dashed border-slate-200 rounded-xl p-20 text-center shadow-sm">
                 <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
                   <Clock className="w-8 h-8 text-slate-200" />
                 </div>
@@ -194,7 +194,7 @@ export function VisitasView({
             </div>
 
             {agendadas.length === 0 ? (
-              <div className="bg-white border border-dashed border-slate-200 rounded-[32px] p-20 text-center shadow-sm">
+              <div className="bg-white border border-dashed border-slate-200 rounded-xl p-20 text-center shadow-sm">
                 <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
                   <Calendar className="w-8 h-8 text-slate-200" />
                 </div>
@@ -229,13 +229,13 @@ export function VisitasView({
             </div>
 
             {historico.length === 0 ? (
-              <div className="bg-white border border-dashed border-slate-200 rounded-[32px] p-20 text-center shadow-sm">
+              <div className="bg-white border border-dashed border-slate-200 rounded-xl p-20 text-center shadow-sm">
                 <p className="text-slate-400 text-sm font-medium">Aún no hay visitas en el historial.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                  {historico?.map(v => (
-                   <div key={v?.id} className="bg-white border border-slate-100 p-6 rounded-[24px] flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow">
+                   <div key={v?.id} className="bg-white border border-slate-100 p-6 rounded-xl flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow">
                      <div className="flex items-center justify-between">
                         <span className={cn(
                           "text-[10px] font-black px-3 py-1 rounded-full",
@@ -272,7 +272,7 @@ function VisitaCard({ visita, onUpdate, updatingId, onReassign, vendedores = [],
 
   return (
     <div className={cn(
-      "group bg-white rounded-[32px] border transition-all duration-300 hover:shadow-xl hover:shadow-renta-900/5",
+      "group bg-white rounded-xl border transition-all duration-300 hover:shadow-xl hover:shadow-renta-900/5",
       visita?.status === 'PROGRAMADA' ? 'border-emerald-100 shadow-sm' : 'border-slate-100 shadow-sm',
       isEditing && "ring-2 ring-renta-500 border-transparent"
     )}>

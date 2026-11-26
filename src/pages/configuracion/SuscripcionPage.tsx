@@ -173,7 +173,7 @@ export function SuscripcionPage() {
               </div>
               <div className={cn(
                 "px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full border",
-                summary?.is_vip ? "bg-indigo-100 text-indigo-700 border-indigo-200" : 
+                summary?.is_vip ? "bg-emerald-100 text-emerald-700 border-emerald-200" :
                 suscripcion?.isBlocked ? "bg-red-100 text-red-700 border-red-200" :
                 suscripcion?.status === 'gracia' ? "bg-amber-100 text-amber-700 border-amber-200" :
                 "bg-emerald-100 text-emerald-700 border-emerald-200"
@@ -211,7 +211,7 @@ export function SuscripcionPage() {
                     <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                     <span className="text-sm font-medium text-renta-950">
                       Abono Base MyProp (Inmobiliaria)
-                      {summary?.is_vip && <span className="ml-2 text-xs font-bold text-indigo-500">(Bonificado)</span>}
+                      {summary?.is_vip && <span className="ml-2 text-xs font-bold text-emerald-500">(Bonificado)</span>}
                     </span>
                   </div>
                   <span className="text-sm font-bold text-renta-950">{formatCurrency(summary?.base_price || 0)}</span>
@@ -225,7 +225,7 @@ export function SuscripcionPage() {
                       <div>
                         <span className="text-sm font-medium text-renta-950">
                           {addon.nombre}
-                          {summary?.is_vip && <span className="ml-2 text-xs font-bold text-indigo-500">(Bonificado)</span>}
+                          {summary?.is_vip && <span className="ml-2 text-xs font-bold text-emerald-500">(Bonificado)</span>}
                         </span>
                         <p className="text-[10px] text-renta-500">Función Extra Adquirida</p>
                       </div>

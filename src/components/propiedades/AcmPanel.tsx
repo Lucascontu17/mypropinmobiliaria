@@ -117,9 +117,9 @@ export function AcmPanel({ isOpen, onClose, data, isLoading, error, onOpenCloseS
                     {formatPrice(data.estadisticas.precio_mediana, data.metada.moneda)}
                   </p>
                 </div>
-                <div className="bg-blue-50 p-3 rounded-xl text-center">
-                  <p className="text-[9px] font-bold text-blue-600 uppercase tracking-wider">m² Promedio</p>
-                  <p className="text-lg font-bold text-blue-900 mt-1">
+                <div className="bg-emerald-50 p-3 rounded-xl text-center">
+                  <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider">m² Promedio</p>
+                  <p className="text-lg font-bold text-emerald-900 mt-1">
                     {formatPrice(data.estadisticas.precio_por_m2_promedio, data.metada.moneda)}
                   </p>
                 </div>
@@ -127,7 +127,7 @@ export function AcmPanel({ isOpen, onClose, data, isLoading, error, onOpenCloseS
 
               {/* Rango recomendado */}
               {data.estadisticas.cantidad > 0 && (
-                <div className="bg-gradient-to-r from-emerald-600 to-teal-600 p-4 rounded-2xl text-white">
+                <div className="bg-gradient-to-r from-emerald-600 to-emerald-600 p-4 rounded-2xl text-white">
                   <div className="flex items-center gap-2 mb-2">
                     <Target className="h-4 w-4" />
                     <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Rango Recomendado</p>
@@ -238,7 +238,7 @@ export function AcmPanel({ isOpen, onClose, data, isLoading, error, onOpenCloseS
             <button
               type="button"
               onClick={onOpenCloseSale}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-bold hover:from-emerald-700 hover:to-teal-700 shadow-lg shadow-emerald-200 transition-all"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-600 text-white text-sm font-bold hover:from-emerald-700 hover:to-emerald-700 shadow-lg shadow-emerald-200 transition-all"
             >
               <Trophy className="h-4 w-4" />
               Aportar Cierre de Venta

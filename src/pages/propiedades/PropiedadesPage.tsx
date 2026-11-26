@@ -439,7 +439,7 @@ export function PropiedadesPage() {
                            <Home className="h-4 w-4 text-renta-400" /> {p?.direccion || p?.titulo || 'Sin dirección'}
                         </div>
                         <div className="text-[10px] text-renta-500 mt-0.5 uppercase tracking-wider">{p?.propietario_nombre || 'Sin propietario'}</div>
-                        <div className="text-[10px] text-blue-600 mt-0.5 flex items-center gap-1">
+                        <div className="text-[10px] text-emerald-600 mt-0.5 flex items-center gap-1">
                           {p?.vendedor_nombre ? (<><Users className="h-3 w-3" /> {p?.vendedor_nombre}</>) : 'Sin vendedor asignado'}
                         </div>
                      </td>
@@ -460,8 +460,8 @@ export function PropiedadesPage() {
                           className="flex items-center gap-1.5">
                            <Zap className={cn("h-3.5 w-3.5", p?.has_luz ? "text-amber-500" : "text-gray-200")} />
                            <Flame className={cn("h-3.5 w-3.5", p?.has_gas ? "text-orange-500" : "text-gray-200")} />
-                           <Droplets className={cn("h-3.5 w-3.5", p?.has_agua ? "text-blue-500" : "text-gray-200")} />
-                           <FileText className={cn("h-3.5 w-3.5", p?.has_expensas ? "text-purple-500" : "text-gray-200")} />
+                           <Droplets className={cn("h-3.5 w-3.5", p?.has_agua ? "text-emerald-500" : "text-gray-200")} />
+                           <FileText className={cn("h-3.5 w-3.5", p?.has_expensas ? "text-emerald-500" : "text-gray-200")} />
                         </div>
                      </td>
 
@@ -470,14 +470,14 @@ export function PropiedadesPage() {
                           <span className={cn(
                             "inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold w-fit",
                             p?.status === 'DISPONIBLE' && "bg-green-50 text-green-700 border border-green-100",
-                            p?.status === 'ALQUILADA' && "bg-blue-50 text-blue-700 border border-blue-100",
+                            p?.status === 'ALQUILADA' && "bg-emerald-50 text-emerald-700 border border-emerald-100",
                             ["VENTA","RESERVADA","VENDIDA"].includes(p?.status) && "bg-amber-50 text-amber-700 border border-amber-100",
                           )}>
                             {p?.status || 'SIN ESTADO'}
                           </span>
                           <span className={cn(
                             "text-[9px] font-black uppercase tracking-widest px-1 flex items-center gap-1",
-                            p?.operacion === 'venta' ? "text-amber-600" : "text-blue-600"
+                            p?.operacion === 'venta' ? "text-amber-600" : "text-emerald-600"
                           )}>
                             {p?.operacion === 'venta' ? '💰 VENTA' : '🔑 ALQUILER'}
                           </span>
@@ -551,7 +551,7 @@ export function PropiedadesPage() {
                            <button
                              onClick={() => { setAssignModal({ uid: p?.uid_prop, direccion: p?.direccion || p?.titulo || 'Sin dirección', vendedor_id: p?.vendedor_id ?? null }); setAssignVendedorId(p?.vendedor_id ?? ''); }}
                              title="Asignar vendedor"
-                             className="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                             className="p-2 text-emerald-500 hover:bg-emerald-50 rounded-lg transition-colors"
                            >
                              <Users className="h-4 w-4" />
                            </button>
@@ -705,8 +705,8 @@ export function PropiedadesPage() {
           <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md my-auto overflow-hidden animate-fade-in-up">
             <div className="bg-gradient-to-r from-renta-950 to-renta-800 px-6 py-5 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-blue-400 flex items-center justify-center shadow-lg">
-                  <Users className="h-5 w-5 text-blue-950" />
+                <div className="h-10 w-10 rounded-xl bg-emerald-400 flex items-center justify-center shadow-lg">
+                  <Users className="h-5 w-5 text-emerald-950" />
                 </div>
                 <div>
                   <h3 className="text-white font-bold font-jakarta">Asignar Vendedor</h3>
@@ -731,7 +731,7 @@ export function PropiedadesPage() {
                 <select
                   value={assignVendedorId}
                   onChange={(e) => setAssignVendedorId(e.target.value)}
-                  className="w-full rounded-xl ring-1 ring-inset ring-admin-border border-transparent px-4 py-3 text-sm font-bold text-renta-950 outline-none focus:ring-2 focus:ring-blue-400 bg-white"
+                  className="w-full rounded-xl ring-1 ring-inset ring-admin-border border-transparent px-4 py-3 text-sm font-bold text-renta-950 outline-none focus:ring-2 focus:ring-emerald-400 bg-white"
                 >
                   <option value="">Sin asignar (disponible para todo el equipo)</option>
                   {vendedores.map((v) => (
@@ -754,7 +754,7 @@ export function PropiedadesPage() {
               <button
                 onClick={handleAssignVendedor}
                 disabled={isAssigningVendedor}
-                className="flex-1 py-3 rounded-xl bg-blue-500 text-white text-sm font-bold hover:bg-blue-600 transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 py-3 rounded-xl bg-emerald-500 text-white text-sm font-bold hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-500/20 disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isAssigningVendedor ? 'Asignando...' : (<><Users className="h-4 w-4" /> Guardar</>)}
               </button>

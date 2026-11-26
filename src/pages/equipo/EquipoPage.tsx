@@ -28,7 +28,7 @@ import { toast } from 'sonner';
 const ROLE_META = {
   superadmin: {
     label: 'Superadmin',
-    badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     icon: Shield,
   },
   admin: {
@@ -38,7 +38,7 @@ const ROLE_META = {
   },
   vendedor: {
     label: 'Vendedor',
-    badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     icon: Briefcase,
   },
 };
@@ -247,8 +247,8 @@ export function EquipoPage() {
         </div>
 
         <div className="flex items-center gap-4 rounded-2xl ring-1 ring-inset ring-admin-border border-transparent bg-white p-4 shadow-sm">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 border border-blue-200">
-            <Briefcase className="h-5 w-5 text-blue-600" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200">
+            <Briefcase className="h-5 w-5 text-emerald-600" />
           </div>
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-renta-400">
@@ -522,10 +522,10 @@ export function EquipoPage() {
           {t('equipo_permisos_titulo', 'Matriz de Permisos por Rol')}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-inter">
-          <div className="bg-white rounded-xl border border-purple-100 p-3 space-y-2">
+          <div className="bg-white rounded-xl border border-emerald-100 p-3 space-y-2">
             <div className="flex items-center gap-2">
-              <Shield className="h-3.5 w-3.5 text-purple-600" />
-              <span className="font-bold text-purple-700">Superadmin</span>
+              <Shield className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="font-bold text-emerald-700">Superadmin</span>
             </div>
             <ul className="space-y-1 text-renta-600 text-[11px]">
               <li>✓ Configuración técnica (API Keys)</li>
@@ -546,10 +546,10 @@ export function EquipoPage() {
               <li>✗ Sin acceso a Configuración</li>
             </ul>
           </div>
-          <div className="bg-white rounded-xl border border-blue-100 p-3 space-y-2">
+          <div className="bg-white rounded-xl border border-emerald-100 p-3 space-y-2">
             <div className="flex items-center gap-2">
-              <Briefcase className="h-3.5 w-3.5 text-blue-600" />
-              <span className="font-bold text-blue-700">Vendedor</span>
+              <Briefcase className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="font-bold text-emerald-700">Vendedor</span>
             </div>
             <ul className="space-y-1 text-renta-600 text-[11px]">
               <li>✓ Propiedades asignadas</li>

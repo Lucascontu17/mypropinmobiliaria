@@ -74,7 +74,7 @@ export function AcmButton({
       className={cn(
         "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200",
         isEnabled && !isLoading
-          ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:from-emerald-700 hover:to-teal-700 shadow-md shadow-emerald-200"
+          ? "bg-gradient-to-r from-emerald-600 to-emerald-600 text-white hover:from-emerald-700 hover:to-emerald-700 shadow-md shadow-emerald-200"
           : "bg-gray-100 text-gray-400 cursor-not-allowed"
       )}
     >

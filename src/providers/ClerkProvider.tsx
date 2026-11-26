@@ -34,23 +34,23 @@ export function ClerkProvider({ children }: ClerkProviderProps) {
           socialButtonsVariant: "auto",
         },
         variables: {
-          colorPrimary: "#428c8a", // renta-500
+          colorPrimary: "#287e53", // renta-500
           colorBackground: "transparent",
-          colorText: "#213d3d", // renta-900
+          colorText: "#28342c", // renta-900
           colorPrimaryForeground: "#ffffff",
           colorInputBackground: "#f5f8f8", // renta-50
-          colorInputText: "#213d3d", // renta-900
-          colorSuccess: "#34706f", // renta-600
+          colorInputText: "#28342c", // renta-900
+          colorSuccess: "#246b47", // renta-600
           colorDanger: "#ef4444",
           borderRadius: "1rem", // rounded-2xl
           fontFamily: "'Inter', sans-serif"
         },
         elements: {
           card: "luxury-glass rounded-2xl",
-          headerTitle: "font-playfair font-bold text-[#102324]", // renta-950
-          headerSubtitle: "text-[#34706f]", // renta-600
+          headerTitle: "font-playfair font-bold text-[#252a27]", // renta-950
+          headerSubtitle: "text-[#246b47]", // renta-600
           formButtonPrimary: "transition-all duration-200 hover:bg-[#254949] shadow-md", // hover:renta-800
-          footerActionLink: "text-[#5ea8a6] hover:text-[#34706f] font-medium" // renta-400 -> renta-600
+          footerActionLink: "text-[#68b188] hover:text-[#246b47] font-medium" // renta-400 -> renta-600
         }
       }}
     >

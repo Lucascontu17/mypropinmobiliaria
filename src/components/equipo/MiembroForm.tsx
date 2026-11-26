@@ -46,7 +46,7 @@ const ROLE_OPTIONS: { value: UserRole; label: string; description: string; icon:
     label: 'Vendedor',
     description: 'Acceso limitado a propiedades, contratos y propietarios asignados.',
     icon: Briefcase,
-    color: 'text-blue-600 bg-blue-50 border-blue-200',
+    color: 'text-emerald-600 bg-emerald-50 border-emerald-200',
   },
 ];
 

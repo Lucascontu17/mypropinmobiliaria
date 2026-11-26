@@ -462,7 +462,7 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
             <FileText className="h-6 w-6 text-renta-600" />
             Nuevo Contrato de Alquiler
           </h2>
-          <div className="text-xs bg-blue-50 text-blue-700 font-semibold px-3 py-1.5 rounded-full border border-blue-200 flex items-center gap-2">
+          <div className="text-xs bg-emerald-50 text-emerald-700 font-semibold px-3 py-1.5 rounded-full border border-emerald-200 flex items-center gap-2">
             <span>Transacción Atómica Activada</span>
           </div>
         </div>
@@ -909,9 +909,9 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
                            const fechaPrimerAumento = new Date(fechaInicioVal);
                            fechaPrimerAumento.setMonth(fechaPrimerAumento.getMonth() + meses);
                            return (
-                             <div className="flex items-center gap-2 bg-blue-50/70 rounded-lg p-2.5 border border-blue-200 mt-3 text-xs">
-                               <Calendar className="h-3.5 w-3.5 text-blue-600 shrink-0" />
-                               <span className="text-blue-800">
+                             <div className="flex items-center gap-2 bg-emerald-50/70 rounded-lg p-2.5 border border-emerald-200 mt-3 text-xs">
+                               <Calendar className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                               <span className="text-emerald-800">
                                  <strong>Primer aumento:</strong> {fechaPrimerAumento.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
                                </span>
                              </div>
@@ -992,19 +992,19 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
                     </div>
 
                     {/* Timeline de Aumentos */}
-                    <div className="flex items-center justify-between gap-2 bg-indigo-50/70 rounded-lg p-2.5 border border-indigo-200">
-                      <span className="text-indigo-800 font-medium">Último aumento aplicado:</span>
-                      <span className="font-bold text-indigo-900">
+                    <div className="flex items-center justify-between gap-2 bg-emerald-50/70 rounded-lg p-2.5 border border-emerald-200">
+                      <span className="text-emerald-800 font-medium">Último aumento aplicado:</span>
+                      <span className="font-bold text-emerald-900">
                         {new Date(retroPreview.ultimoAumento).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
                       </span>
                     </div>
                     
-                    <div className="flex items-center justify-between gap-2 bg-blue-100/70 rounded-lg p-2.5 border border-blue-300">
+                    <div className="flex items-center justify-between gap-2 bg-emerald-100/70 rounded-lg p-2.5 border border-emerald-300">
                       <div className="flex items-center gap-1.5">
-                        <Calendar className="h-3 w-3 text-blue-600" />
-                        <span className="text-blue-800 font-medium">Próximo aumento:</span>
+                        <Calendar className="h-3 w-3 text-emerald-600" />
+                        <span className="text-emerald-800 font-medium">Próximo aumento:</span>
                       </div>
-                      <span className="font-bold text-blue-900">
+                      <span className="font-bold text-emerald-900">
                         {new Date(retroPreview.proximoAumento).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
                       </span>
                     </div>
@@ -1066,14 +1066,14 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
                       {retroPreview && (
                         <>
                           <div className="flex justify-between">
-                            <span className="text-indigo-600">Último aumento aplicado</span>
-                            <span className="font-semibold text-indigo-950">
+                            <span className="text-emerald-600">Último aumento aplicado</span>
+                            <span className="font-semibold text-emerald-950">
                               {new Date(retroPreview.ultimoAumento).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
                             </span>
                           </div>
                           <div className="flex justify-between pt-1">
-                            <span className="text-blue-600 font-semibold">Próximo aumento programado</span>
-                            <span className="font-bold text-blue-900">
+                            <span className="text-emerald-600 font-semibold">Próximo aumento programado</span>
+                            <span className="font-bold text-emerald-900">
                               {new Date(retroPreview.proximoAumento).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
                             </span>
                           </div>

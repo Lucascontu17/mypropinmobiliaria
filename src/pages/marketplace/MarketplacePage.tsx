@@ -270,8 +270,8 @@ export function MarketplacePage() {
 
       {/* ── Welcome Gift Banner ── */}
       {catalog?.balance === 50 && (
-        <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-1 shadow-lg shadow-emerald-500/20 animate-fade-in-up">
-           <div className="bg-white/5 backdrop-blur-md rounded-[22px] px-6 py-5 flex items-center justify-between text-white border border-white/10">
+        <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-3xl p-1 shadow-lg shadow-emerald-500/20 animate-fade-in-up">
+           <div className="bg-white/5 backdrop-blur-md rounded-xl px-6 py-5 flex items-center justify-between text-white border border-white/10">
               <div className="flex items-center gap-4">
                  <div className="h-12 w-12 bg-white rounded-2xl flex items-center justify-center shadow-lg">
                     <Rocket className="h-6 w-6 text-emerald-600 animate-bounce" />
@@ -422,7 +422,7 @@ export function MarketplacePage() {
                 bronze: { gradient: 'from-amber-700 to-amber-900', bg: 'bg-amber-50', border: 'border-amber-200/60', lightBg: 'bg-amber-50/40', accent: 'text-amber-700', icon: '🥉', shadow: 'shadow-amber-900/10', ring: 'ring-amber-200/30', btnBg: 'bg-amber-800', btnHover: 'hover:bg-amber-700', badgeColor: 'bg-amber-600', label: 'Bronce' },
                 silver: { gradient: 'from-slate-500 to-slate-700', bg: 'bg-slate-50', border: 'border-slate-200/60', lightBg: 'bg-slate-50/40', accent: 'text-slate-700', icon: '🥈', shadow: 'shadow-slate-900/10', ring: 'ring-slate-200/30', btnBg: 'bg-slate-700', btnHover: 'hover:bg-slate-600', badgeColor: 'bg-slate-600', label: 'Plata' },
                 gold: { gradient: 'from-yellow-500 to-amber-600', bg: 'bg-yellow-50', border: 'border-yellow-200/60', lightBg: 'bg-yellow-50/40', accent: 'text-yellow-700', icon: '🥇', shadow: 'shadow-yellow-900/15', ring: 'ring-yellow-200/30', btnBg: 'bg-gradient-to-r from-yellow-500 to-amber-600', btnHover: 'hover:from-yellow-400 hover:to-amber-500', badgeColor: 'bg-gradient-to-r from-yellow-500 to-amber-600', label: 'Oro' },
-                default: { gradient: 'from-teal-500 to-teal-700', bg: 'bg-teal-50', border: 'border-teal-200/60', lightBg: 'bg-teal-50/40', accent: 'text-teal-700', icon: '🎯', shadow: 'shadow-teal-900/10', ring: 'ring-teal-200/30', btnBg: 'bg-teal-700', btnHover: 'hover:bg-teal-600', badgeColor: 'bg-teal-600', label: 'Estándar' },
+                default: { gradient: 'from-emerald-500 to-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200/60', lightBg: 'bg-emerald-50/40', accent: 'text-emerald-700', icon: '🎯', shadow: 'shadow-emerald-900/10', ring: 'ring-emerald-200/30', btnBg: 'bg-emerald-700', btnHover: 'hover:bg-emerald-600', badgeColor: 'bg-emerald-600', label: 'Estándar' },
               };
               const tierConfig = tierConfigs[tier] || tierConfigs.default;
 
@@ -432,7 +432,7 @@ export function MarketplacePage() {
                   className={`group relative bg-white rounded-3xl p-[1px] transition-all duration-500 hover:shadow-2xl ${tier === 'gold' ? 'bg-gradient-to-b from-yellow-300 via-yellow-200 to-transparent shadow-xl shadow-yellow-900/20' : `ring-1 ring-inset ${tierConfig.ring} shadow-lg ${tierConfig.shadow}`}`}
                 >
                   {/* Inner Card */}
-                  <div className={`relative bg-white rounded-[23px] p-6 sm:p-7 flex flex-col h-full ${tier === 'gold' ? 'ring-1 ring-inset ring-yellow-200/50' : ''}`}>
+                  <div className={`relative bg-white rounded-xl p-6 sm:p-7 flex flex-col h-full ${tier === 'gold' ? 'ring-1 ring-inset ring-yellow-200/50' : ''}`}>
                     
                     {/* Popular Badge - Solo para Plata (el del medio) */}
                     {tier === 'silver' && (
@@ -502,7 +502,7 @@ export function MarketplacePage() {
           </div>
 
           {/* Custom Points */}
-          <div className="bg-gradient-to-br from-white to-renta-50/30 rounded-[32px] ring-1 ring-inset ring-admin-border border-transparent p-10 max-w-2xl shadow-sm hover:shadow-md transition-shadow">
+          <div className="bg-gradient-to-br from-white to-renta-50/30 rounded-xl ring-1 ring-inset ring-admin-border border-transparent p-10 max-w-2xl shadow-sm hover:shadow-md transition-shadow">
              <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center">
                    <PlusCircle className="h-6 w-6 text-emerald-600" />
@@ -572,7 +572,7 @@ export function MarketplacePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {/* Card: Fotografía Profesional */}
             <div className="bg-white rounded-2xl border border-admin-border p-6 hover:shadow-lg hover:border-renta-300 transition-all duration-300 group">
-              <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <span className="text-3xl">📸</span>
               </div>
               <h3 className="text-lg font-bold font-jakarta text-renta-950 mb-2">Fotografía Profesional</h3>
@@ -620,7 +620,7 @@ export function MarketplacePage() {
 
             {/* Card: Asesoría Legal */}
             <div className="bg-white rounded-2xl border border-admin-border p-6 hover:shadow-lg hover:border-renta-300 transition-all duration-300 group">
-              <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-purple-50 to-purple-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <span className="text-3xl">⚖️</span>
               </div>
               <h3 className="text-lg font-bold font-jakarta text-renta-950 mb-2">Asesoría Legal Inmobiliaria</h3>
@@ -636,7 +636,7 @@ export function MarketplacePage() {
 
             {/* Card: Tasaciones y Valuaciones */}
             <div className="bg-white rounded-2xl border border-admin-border p-6 hover:shadow-lg hover:border-renta-300 transition-all duration-300 group">
-              <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-teal-50 to-teal-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <span className="text-3xl">📊</span>
               </div>
               <h3 className="text-lg font-bold font-jakarta text-renta-950 mb-2">Tasaciones y Valuaciones</h3>
@@ -692,16 +692,16 @@ export function MarketplacePage() {
               </div>
 
               <div className="text-center p-4">
-                <div className="h-12 w-12 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                  <Shield className="h-6 w-6 text-blue-600" />
+                <div className="h-12 w-12 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                  <Shield className="h-6 w-6 text-emerald-600" />
                 </div>
                 <h4 className="text-sm font-bold font-jakarta text-renta-950 mb-1">Tranquilidad Legal</h4>
                 <p className="text-xs text-renta-500 font-inter leading-relaxed">Operaciones respaldadas por asesoría legal especializada. Minimiza riesgos.</p>
               </div>
 
               <div className="text-center p-4">
-                <div className="h-12 w-12 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                  <BadgeCheck className="h-6 w-6 text-purple-600" />
+                <div className="h-12 w-12 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                  <BadgeCheck className="h-6 w-6 text-emerald-600" />
                 </div>
                 <h4 className="text-sm font-bold font-jakarta text-renta-950 mb-1">Diferenciación Competitiva</h4>
                 <p className="text-xs text-renta-500 font-inter leading-relaxed">Destaca frente a otras inmobiliarias ofreciendo servicios de valor agregado.</p>
@@ -765,7 +765,7 @@ export function MarketplacePage() {
       {/* ── Payment Modal ── */}
       {showPaymentModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-renta-950/80 backdrop-blur-md animate-in fade-in duration-500">
-           <div className="bg-white rounded-[32px] w-full max-w-lg overflow-hidden shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] border border-white/20 animate-in zoom-in-95 duration-500">
+           <div className="bg-white rounded-xl w-full max-w-lg overflow-hidden shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] border border-white/20 animate-in zoom-in-95 duration-500">
               {/* Header Compact Premium */}
               <div className="relative bg-gradient-to-br from-renta-950 via-renta-900 to-renta-950 p-6 sm:p-8 text-white">
                  <div className="absolute inset-0 opacity-20 pointer-events-none overflow-hidden">

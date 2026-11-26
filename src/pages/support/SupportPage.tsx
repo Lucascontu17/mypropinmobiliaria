@@ -356,7 +356,7 @@ export function SupportPage() {
 function StatusBadge({ status, t }: { status: string, t: any }) {
   const configs: any = {
     pendiente: { icon: Clock, color: 'text-renta-400', label: t('support_estado_pendiente') },
-    en_curso: { icon: MessageSquare, color: 'text-blue-500', label: t('support_estado_en_curso') },
+    en_curso: { icon: MessageSquare, color: 'text-emerald-500', label: t('support_estado_en_curso') },
     cerrado: { icon: CheckCircle2, color: 'text-emerald-500', label: t('support_estado_cerrado') },
   };
 

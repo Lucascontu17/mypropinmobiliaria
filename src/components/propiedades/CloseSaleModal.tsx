@@ -188,7 +188,7 @@ export function CloseSaleModal({
           {paso === 'cierre' && (
             <>
               {/* Header */}
-              <div className="p-6 bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+              <div className="p-6 bg-gradient-to-r from-emerald-600 to-emerald-600 text-white">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-white/20 rounded-xl">
@@ -292,7 +292,7 @@ export function CloseSaleModal({
                   <button
                     onClick={handleSubmit}
                     disabled={isSubmitting || !precioCierre || parseFloat(precioCierre) <= 0}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-bold hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-emerald-200 transition-all"
+                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-600 text-white text-sm font-bold hover:from-emerald-700 hover:to-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-emerald-200 transition-all"
                   >
                     {isSubmitting ? (
                       <>
@@ -315,7 +315,7 @@ export function CloseSaleModal({
           {(paso === 'resultado' || paso === 'oferta') && resultado && (
             <>
               {/* Header */}
-              <div className="p-6 bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+              <div className="p-6 bg-gradient-to-r from-emerald-600 to-emerald-600 text-white">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-white/20 rounded-xl">
@@ -354,17 +354,17 @@ export function CloseSaleModal({
 
                 {/* Pregunta: ¿Gestionar alquiler? */}
                 {paso === 'resultado' && quiereAlquiler === null && (
-                  <div className="bg-blue-50 p-5 rounded-2xl border border-blue-200 space-y-4">
+                  <div className="bg-emerald-50 p-5 rounded-2xl border border-emerald-200 space-y-4">
                     <div className="flex items-center gap-2">
-                      <RefreshCw className="h-5 w-5 text-blue-600" />
-                      <p className="text-sm font-bold text-blue-900">
+                      <RefreshCw className="h-5 w-5 text-emerald-600" />
+                      <p className="text-sm font-bold text-emerald-900">
                         ¿El nuevo dueño quiere poner esta propiedad en alquiler con ustedes?
                       </p>
                     </div>
                     <div className="flex gap-3">
                       <button
                         onClick={() => setQuiereAlquiler(true)}
-                        className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200"
+                        className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200"
                       >
                         <ThumbsUp className="h-4 w-4" />
                         Sí, gestionar alquiler
@@ -396,7 +396,7 @@ export function CloseSaleModal({
                         <select
                           value={nuevoPropietarioId}
                           onChange={(e) => setNuevoPropietarioId(e.target.value)}
-                          className="w-full rounded-xl ring-1 ring-inset ring-admin-border border-transparent bg-white px-4 py-2.5 text-sm text-renta-950 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-200 transition-all"
+                          className="w-full rounded-xl ring-1 ring-inset ring-admin-border border-transparent bg-white px-4 py-2.5 text-sm text-renta-950 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-200 transition-all"
                         >
                           <option value="">-- Seleccionar --</option>
                           {owners.map((o) => (
@@ -420,7 +420,7 @@ export function CloseSaleModal({
                             placeholder="0.00"
                             value={precioAlquiler}
                             onChange={(val) => setPrecioAlquiler(String(val))}
-                            className="w-full rounded-xl ring-1 ring-inset ring-admin-border border-transparent bg-white pl-10 pr-4 py-2.5 text-sm font-bold text-renta-950 focus:outline-none focus:ring-2 focus:ring-blue-200 transition-all"
+                            className="w-full rounded-xl ring-1 ring-inset ring-admin-border border-transparent bg-white pl-10 pr-4 py-2.5 text-sm font-bold text-renta-950 focus:outline-none focus:ring-2 focus:ring-emerald-200 transition-all"
                           />
                         </div>
                       </div>
@@ -446,7 +446,7 @@ export function CloseSaleModal({
                       <button
                         onClick={handleConfirmarAlquiler}
                         disabled={isUpdating || !nuevoPropietarioId || !precioAlquiler || parseFloat(precioAlquiler) <= 0}
-                        className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-blue-200 transition-all"
+                        className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-emerald-200 transition-all"
                       >
                         {isUpdating ? (
                           <>

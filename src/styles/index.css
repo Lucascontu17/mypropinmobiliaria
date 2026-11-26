@@ -5,33 +5,55 @@
 
 /* ============================================================================
    MYPROP ADMIN — DESIGN SYSTEM (Luxury Minimalist)
-   Paleta: Renta520 | Tipografías: Jakarta, Inter, Playfair
+   Zonatia · Superficies neutras y tipografía Inter
    ============================================================================ */
 
 @theme {
+  --font-sans: var(--z-font);
+  --font-serif: var(--z-font);
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+  --radius-4xl: 4px;
+  --color-emerald-50: #f0f7f2;
+  --color-emerald-100: #dfefe4;
+  --color-emerald-200: #c1dfcd;
+  --color-emerald-300: #98c9ad;
+  --color-emerald-400: #68b188;
+  --color-emerald-500: #339967;
+  --color-emerald-600: #287e53;
+  --color-emerald-700: #246b47;
+  --color-emerald-800: #20563b;
+  --color-emerald-900: #1c4430;
+  --color-emerald-950: #132e21;
+
   /* ── Renta520 Color Palette ── */
-  --color-renta-50: #f5f4f0;
-  --color-renta-100: #edf2f7;
-  --color-renta-200: #d9e3ec;
-  --color-renta-300: #b6cadc;
-  --color-renta-400: #687e93;
-  --color-renta-500: #466783;
-  --color-renta-600: #365d7d;
-  --color-renta-700: #2b5378;
-  --color-renta-800: #264763;
-  --color-renta-900: #233b51;
-  --color-renta-950: #172b3e;
+  --color-renta-50: #f7f8f7;
+  --color-renta-100: #eff1ef;
+  --color-renta-200: #dbdfdc;
+  --color-renta-300: #bec5c0;
+  --color-renta-400: #8a948e;
+  --color-renta-500: #65716a;
+  --color-renta-600: #515a54;
+  --color-renta-700: #414843;
+  --color-renta-800: #333934;
+  --color-renta-900: #272c29;
+  --color-renta-950: #1d211e;
 
   /* ── Admin-specific semantic colors ── */
   --color-admin-surface: #ffffff;
-  --color-admin-surface-hover: #f8fafa;
-  --color-admin-border: #e2e8f0;
+  --color-admin-surface-hover: var(--z-paper);
+  --color-admin-border: var(--z-line);
   --color-admin-border-subtle: #f1f5f9;
 
   /* ── Typography ── */
-  --font-jakarta: "Plus Jakarta Sans", sans-serif;
-  --font-inter: "Inter", sans-serif;
-  --font-playfair: "Playfair Display", serif;
+  --font-jakarta: var(--z-font);
+  --font-inter: var(--z-font);
+  --font-playfair: var(--z-font);
 
   /* ── Animations ── */
   --animate-fade-in-up: fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -163,7 +185,7 @@
 .zonatia-shepherd-tooltip {
   background: #ffffff !important;
   border: 1px solid #e2ebe8 !important;
-  border-radius: 20px !important;
+  border-radius:var(--z-radius) !important;
   box-shadow:
     0 0 0 1px rgba(255,255,255,0.9) inset,
     0 8px 24px -4px rgba(16, 55, 40, 0.14),
@@ -199,7 +221,7 @@
 }
 
 .shepherd-title {
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-family: var(--z-font) !important;
   font-weight: 800 !important;
   font-size: 15px !important;
   line-height: 1.3 !important;
@@ -239,7 +261,7 @@
   background: #1a9666;
 }
 .zt-shepherd-step-label {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--z-font);
   font-size: 10.5px; font-weight: 600;
   color: #9ab8ae; letter-spacing: 0.05em;
   margin-left: auto;
@@ -248,7 +270,7 @@
 
 /* ── Body text ───────────────────────────────────────────────────────────── */
 .shepherd-text {
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--z-font) !important;
   font-size: 13px !important;
   line-height: 1.65 !important;
   color: #3d6657 !important;
@@ -260,7 +282,7 @@
 .shepherd-text .zt-row {
   display: flex; align-items: flex-start; gap: 10px;
   padding: 9px 12px; background: #f0f9f5;
-  border-radius: 10px; margin-bottom: 8px;
+  border-radius:var(--z-radius); margin-bottom: 8px;
   border: 1px solid #d0ede2;
 }
 .shepherd-text .zt-row-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
@@ -289,9 +311,9 @@
 
 .shepherd-button-primary {
   background: #0d4f35 !important; color: #fff !important;
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-family: var(--z-font) !important;
   font-weight: 700 !important; font-size: 13px !important;
-  padding: 10px 18px !important; border-radius: 10px !important;
+  padding: 10px 18px !important; border-radius:var(--z-radius) !important;
   box-shadow: 0 2px 8px -1px rgba(13,79,53,0.35) !important;
   margin-left: auto !important;
 }
@@ -304,9 +326,9 @@
 
 .shepherd-button-secondary {
   background: #f0f7f3 !important; color: #2d5c47 !important;
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-family: var(--z-font) !important;
   font-weight: 600 !important; font-size: 13px !important;
-  padding: 10px 16px !important; border-radius: 10px !important;
+  padding: 10px 16px !important; border-radius:var(--z-radius) !important;
   border: 1px solid #d5e8e0 !important;
 }
 .shepherd-button-secondary:hover {
@@ -315,9 +337,9 @@
 
 .shepherd-button-skip {
   background: transparent !important; color: #9ab8ae !important;
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--z-font) !important;
   font-weight: 500 !important; font-size: 11.5px !important;
-  padding: 8px 10px !important; border-radius: 8px !important;
+  padding: 8px 10px !important; border-radius:var(--z-radius) !important;
   text-transform: uppercase !important; letter-spacing: 0.06em !important;
 }
 .shepherd-button-skip:hover {
@@ -339,10 +361,7 @@
 .z-dashboard-actions h2{margin:0}
 @media(min-width:1600px){.z-agency-dashboard>.z-metrics{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:600px){.z-agency-dashboard>.z-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.z-agency-dashboard .admin-card,.z-agency-dashboard .admin-card-interactive{border-radius:7px;box-shadow:none}
-.z-agency-dashboard [data-shepherd="dash-suscripcion"]{background:#edf2f7;color:var(--z-ink);border:1px solid #d9e1e9;box-shadow:none;border-radius:6px}
-.z-agency-dashboard [data-shepherd="dash-suscripcion"] :is(h3,p,span){color:var(--z-ink)}
-.z-agency-dashboard [data-shepherd="dash-suscripcion"] .bg-white\/10{background:#dce7ef}
+.z-agency-dashboard .admin-card,.z-agency-dashboard .admin-card-interactive{border-radius:var(--z-radius);box-shadow:none}
 .z-period-label{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--z-muted);font-size:12px;margin:0 0 16px}
 .z-period-label strong{font-weight:600;color:var(--z-ink)}.z-period-label>span{font-size:11px}
 .z-payment-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.z-payment-actions .btn{font-size:12px;padding:8px 11px;white-space:nowrap}
@@ -358,7 +377,7 @@
 .z-dashboard-actions {
   background: white;
   border: 1px solid var(--z-line);
-  border-radius: 7px;
+  border-radius:var(--z-radius);
   gap: 0;
 }
 .z-dashboard-actions h2 { font-size: 16px; font-weight: 650; padding: 14px 18px; }

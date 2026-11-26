@@ -35,7 +35,7 @@ interface ProyeccionData {
 }
 
 const TIPO_AUMENTO_CONFIG: Record<TipoAumento, { label: string; color: string; bg: string; border: string }> = {
-  PORCENTAJE_MANUAL: { label: 'Manual',  color: 'text-blue-700',     bg: 'bg-blue-50',     border: 'border-blue-200' },
+  PORCENTAJE_MANUAL: { label: 'Manual',  color: 'text-emerald-700',     bg: 'bg-emerald-50',     border: 'border-emerald-200' },
   MONTO_FIJO:        { label: 'Fijo $',  color: 'text-rose-700',     bg: 'bg-rose-50',     border: 'border-rose-200' },
   INDICE_IPC:        { label: 'IPC',     color: 'text-orange-700',   bg: 'bg-orange-50',   border: 'border-orange-200' },
   INDICE_ICL:        { label: 'ICL',     color: 'text-emerald-700',  bg: 'bg-emerald-50',  border: 'border-emerald-200' },

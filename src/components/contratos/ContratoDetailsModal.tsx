@@ -150,7 +150,7 @@ export function ContratoDetailsModal({ contrato, onClose, onFinalizar, onReunion
              </h3>
              <div className="grid grid-cols-1 gap-3">
                 <div className="flex items-center gap-3 p-3 bg-white ring-1 ring-inset ring-admin-border border-transparent rounded-2xl shadow-sm">
-                   <div className="h-9 w-9 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+                   <div className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
                       <Home className="w-4 h-4" />
                    </div>
                    <div className="min-w-0">
