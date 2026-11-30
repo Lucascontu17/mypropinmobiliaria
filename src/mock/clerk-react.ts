@@ -25,6 +25,16 @@ const MOCK_USER = {
   },
 };
 
+const MOCK_SESSION = { id: "sess_mock_001" };
+
+// Referencias estables a nivel de modulo (evita romper la memoizacion de useApi/useEden).
+const mockGetToken = async () => "mock_superadmin_token";
+const mockSignOut = async () => {};
+const mockOpenSignIn = () => {};
+const mockCloseSignIn = () => {};
+const mockOpenSignUp = () => {};
+const mockSetActive = async () => {};
+
 export const ClerkProvider = ({ children }: { children: ReactNode; publishableKey?: string; appearance?: unknown }) =>
   React.createElement(React.Fragment, null, children);
 
@@ -50,33 +60,33 @@ export function useAuth() {
     isLoaded: true,
     isSignedIn: true,
     userId: MOCK_USER.id,
-    sessionId: "sess_mock_001",
-    getToken: async () => "mock_superadmin_token",
-    signOut: async () => {},
+    sessionId: MOCK_SESSION.id,
+    getToken: mockGetToken,
+    signOut: mockSignOut,
   };
 }
 
 export function useSession() {
-  return { session: { id: "sess_mock_001" }, isLoaded: true, isSignedIn: true };
+  return { session: MOCK_SESSION, isLoaded: true, isSignedIn: true };
 }
 
 export function useClerk() {
   return {
     user: MOCK_USER,
-    session: { id: "sess_mock_001" },
-    signOut: async () => {},
-    openSignIn: () => {},
-    closeSignIn: () => {},
-    openSignUp: () => {},
+    session: MOCK_SESSION,
+    signOut: mockSignOut,
+    openSignIn: mockOpenSignIn,
+    closeSignIn: mockCloseSignIn,
+    openSignUp: mockOpenSignUp,
   };
 }
 
 export function useSignIn() {
-  return { isLoaded: true, signIn: null, setActive: async () => {} };
+  return { isLoaded: true, signIn: null, setActive: mockSetActive };
 }
 
 export function useSignUp() {
-  return { isLoaded: true, signUp: null, setActive: async () => {} };
+  return { isLoaded: true, signUp: null, setActive: mockSetActive };
 }
 
 export { ClerkProvider as default };
