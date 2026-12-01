@@ -26,11 +26,20 @@ export function CierrePeriodoModal({ periodoActual, deudaEstimada, saldoAFavorEs
     }
   });
 
-  // Calcular periodo N+1 simulado para UI
-  const [year, month] = periodoActual.split('-');
-  const date = new Date(parseInt(year), parseInt(month) - 1, 1);
-  date.setMonth(date.getMonth() + 1);
-  const nextPeriodo = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  // Calcular periodo N+1 simulado para UI (con guarda ante periodo vacío/malformado)
+  const nextPeriodo = (() => {
+    const match = (periodoActual || '').match(/^(\d{4})-(\d{2})$/);
+    if (!match) {
+      const fallback = new Date();
+      fallback.setMonth(fallback.getMonth() + 1);
+      return `${fallback.getFullYear()}-${String(fallback.getMonth() + 1).padStart(2, '0')}`;
+    }
+    const year = parseInt(match[1], 10);
+    const month = parseInt(match[2], 10);
+    const date = new Date(year, month - 1, 1);
+    date.setMonth(date.getMonth() + 1);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  })();
 
   const onSubmit = async (data: CierrePeriodoData) => {
     try {

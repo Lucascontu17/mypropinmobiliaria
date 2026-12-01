@@ -4,6 +4,7 @@ import { AccessDenied } from './AccessDenied';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@clerk/clerk-react';
 import { useEffect } from 'react';
+import { setMemoryToken } from '@/services/eden';
 
 interface ProtectedRouteProps {
   allowedRoles?: UserRole[];
@@ -25,7 +26,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
     if (isSignedIn) {
       const syncToken = async () => {
         const token = await getToken({ template: 'zonatia-session' });
-        if (token) localStorage.setItem('zonatia_token', token);
+        if (token) setMemoryToken(token);
       };
       syncToken();
     }

@@ -70,7 +70,7 @@ export function VerBoletasModal({ pagoId, inquilinoNombre, onClose }: Props) {
             return url;
           }
         })();
-    window.open(fullUrl, '_blank');
+    window.open(fullUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (

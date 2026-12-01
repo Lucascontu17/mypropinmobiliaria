@@ -1,6 +1,6 @@
 import { treaty } from '@elysiajs/eden';
 import { useAuth, useUser } from '@clerk/clerk-react';
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 
 // NOTA: La API (mypropAPI) aun no publica sus tipos como paquete 'mypropapi'.
 // Mientras tanto Eden no puede inferir las rutas y cae en el tipo de fallback
@@ -17,13 +17,19 @@ const FULL_API_URL = `${BASE_URL}/api/v1`;
 
 /**
  * Eden Client (Constant instance)
- * Uses localStorage for cases where hooks cannot be used or for legacy compatibility.
+ * Usa el token en memoria (inyectado por useEden/ProtectedRoute) para los
+ * casos en que no se puede usar un hook (mapsService, fetcher).
  */
+// Token en memoria (sin localStorage) para consumidores no-hook (mapsService, fetcher).
+// Evita exponer el JWT en localStorage (superficie XSS) y mantiene el token fresco.
+let memoryToken: string | null = null;
+export const setMemoryToken = (token: string | null) => { memoryToken = token; };
+
 export const api: any = treaty(FULL_API_URL, {
     async headers() {
         const isDev = import.meta.env.DEV;
         let region = 'AR';
-        const token = localStorage.getItem('zonatia_token');
+        const token = memoryToken;
 
         if (!isDev) {
             region = localStorage.getItem('zonatia_audit_region') || 'AR';
@@ -48,6 +54,7 @@ export function useEden() {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
   const [token, setToken] = useState<string | null>(null);
+  const lastTokenRef = useRef<string | null>(null);
 
   // Pre-fetch the token as soon as Clerk is ready and refresh it before it expires
   useEffect(() => {
@@ -57,7 +64,12 @@ export function useEden() {
       getToken({ template: 'zonatia-session' }).then(t => {
         if (t) {
           console.log('[EDEN] Token cached in memory (no localStorage)');
-          setToken(t);
+          setMemoryToken(t);
+          // Solo re-renderizar/recrear el cliente cuando el token realmente cambió.
+          if (t !== lastTokenRef.current) {
+            lastTokenRef.current = t;
+            setToken(t);
+          }
         }
       });
     };

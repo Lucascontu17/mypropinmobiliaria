@@ -25,6 +25,20 @@ import { useEden } from '@/services/eden';
 import { LocalShepherd, type ShepherdStep } from '@/components/shepherd/LocalShepherd';
 import { toast } from 'sonner';
 
+/**
+ * Detecta el payment_method_id de Mercado Pago a partir del BIN de la tarjeta.
+ * Evita hardcodear 'visa' (que solo funcionaba con tarjetas Visa).
+ * Idealmente debería usarse mp.getPaymentMethods({ bin }), pero este mapeo
+ * cubre las marcas principales sin costo extra de latencia.
+ */
+function detectPaymentMethod(cardNumber: string): string {
+  const n = cardNumber.replace(/\D/g, '');
+  if (/^4/.test(n)) return 'visa';
+  if (/^5[1-5]/.test(n) || /^2(2[2-9]|[3-6]|7[0-1]|720)/.test(n)) return 'master';
+  if (/^3[47]/.test(n)) return 'amex';
+  return 'visa';
+}
+
 export function MarketplacePage() {
   const { hasPermission, inmobiliaria_id } = useInmobiliaria();
   const { t, formatCurrency, country_code, config } = useRegion();
@@ -45,7 +59,7 @@ export function MarketplacePage() {
 
   // Custom Points purchase
   const [customPoints, setCustomPoints] = useState<number>(0);
-  const pricePerPoint = country_code === 'AR' ? 100 : country_code === 'MX' ? 20 : 1; // Valuación definida por negocio
+  const pricePerPoint = country_code === 'AR' ? 100 : country_code === 'MX' ? 20 : 1; // Solo display: el backend recalcula el monto (fuente de verdad)
 
   useEffect(() => {
     if (isReady) {
@@ -120,7 +134,7 @@ export function MarketplacePage() {
     identificationNumber: ''
   });
 
-  const handleProcessPayment = async (puntos: number, monto: number) => {
+  const handleProcessPayment = async (puntos: number) => {
     if (!cardData.email || !cardData.cardNumber) {
       toast.error("Por favor complete todos los campos de pago.");
       return;
@@ -160,12 +174,11 @@ export function MarketplacePage() {
         throw new Error("No se pudo generar el token de seguridad de la tarjeta.");
       }
 
-      // 3. Send to API
+      // 3. Send to API — el importe se calcula en el servidor (no se envía monto).
       const { data, error } = await eden.marketplace['buy-points'].post({ 
         puntos, 
-        monto: monto.toString(),
         token: tokenResponse.id,
-        payment_method_id: 'visa', // This should ideally be detected via bin, but hardcoded for demo simplicity
+        payment_method_id: detectPaymentMethod(cardData.cardNumber),
         installments: 1,
         email: cardData.email
       });
@@ -903,7 +916,7 @@ export function MarketplacePage() {
                  {/* Botón de Pago Compacto */}
                  <div className="pt-2">
                     <button 
-                      onClick={() => handleProcessPayment(showPaymentModal.puntos, showPaymentModal.monto)}
+                      onClick={() => handleProcessPayment(showPaymentModal.puntos)}
                       disabled={isProcessing !== null}
                       className="w-full relative group"
                     >

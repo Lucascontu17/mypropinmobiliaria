@@ -84,7 +84,7 @@ export function CobranzasPage() {
       if (!matchText) return false;
 
       // Status Filter logic
-      const saldoRestante = p.monto_a_abonar - p.monto_abonado;
+      const saldoRestante = (p.monto_a_abonar || 0) - (p.monto_abonado || 0);
       if (filtro === 'AL_DIA') return saldoRestante === 0;
       if (filtro === 'SALDOS_A_FAVOR') return saldoRestante < 0; // Excedentes Financieros
       if (filtro === 'CON_DEUDA') return saldoRestante > 0;

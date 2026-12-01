@@ -114,6 +114,8 @@ export function EdificioPozoForm({ owners, tenantId, onCancel, onSubmitSuccess }
     }
 
     setSubmitting(true);
+    const createdUnitIds: string[] = [];
+    let edificioId: string | null = null;
     try {
       const newFiles = (edificio.imagenes || []).filter((f: any) => f instanceof File);
       const existingUrls = (edificio.imagenes || []).filter((f: any) => typeof f === 'string');
@@ -159,7 +161,7 @@ export function EdificioPozoForm({ owners, tenantId, onCancel, onSubmitSuccess }
         edificioRes = await apiFetch('/admin/propiedades', { method: 'POST', body: JSON.stringify(edificioData) });
       }
       if (!edificioRes?.success) throw new Error(edificioRes?.error || 'No se pudo crear el edificio');
-      const edificioId = edificioRes.data?.uid_prop;
+      edificioId = edificioRes.data?.uid_prop;
       if (!edificioId) throw new Error('No se obtuvo el ID del edificio');
 
       const buildingImages = Array.isArray(edificioRes.data?.imagenes) && edificioRes.data.imagenes.length > 0
@@ -218,11 +220,20 @@ export function EdificioPozoForm({ owners, tenantId, onCancel, onSubmitSuccess }
           res = await apiFetch('/admin/propiedades', { method: 'POST', body: JSON.stringify(unitData) });
         }
         if (!res?.success) throw new Error(res?.error || `No se pudo crear la unidad ${u.piso}/${u.departamento_unidad}`);
+        const unitId = res?.data?.uid_prop;
+        if (unitId) createdUnitIds.push(unitId);
       }
 
       toast.success('Edificio en pozo cargado con sus unidades');
       onSubmitSuccess?.();
     } catch (err: any) {
+      // Rollback compensatorio: eliminar unidades y edificio creados parcialmente.
+      for (const id of createdUnitIds) {
+        try { await apiFetch(`/admin/propiedades/${id}`, { method: 'DELETE' }); } catch { /* best-effort */ }
+      }
+      if (edificioId) {
+        try { await apiFetch(`/admin/propiedades/${edificioId}`, { method: 'DELETE' }); } catch { /* best-effort */ }
+      }
       toast.error(err?.message || 'Error al guardar el edificio en pozo');
     } finally {
       setSubmitting(false);

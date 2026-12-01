@@ -151,6 +151,7 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
       let finalUidInquilino = data.uid_inquilino;
       let finalDniUrl = null;
       let finalContratoUrl = null;
+      let createdInquilinoId: string | null = null;
 
       // Helper for file upload
       // NOTA: Usamos fetch nativo porque Eden Treaty 1.x no maneja
@@ -255,6 +256,7 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
           
           console.log('✅ Inquilino creado:', response);
           finalUidInquilino = response?.data?.id || response?.id;
+          createdInquilinoId = finalUidInquilino;
           
           // 🚨 Advertir si se creó cuenta: el email queda bloqueado permanentemente
           const seCreoCuenta = !sinCuenta && password;
@@ -305,6 +307,14 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
       setFoundClient(null);
       if (onSubmitSuccess) onSubmitSuccess();
     } catch (error: any) {
+       // Rollback compensatorio: si se creó un inquilino y el contrato falló, eliminarlo.
+       if (createdInquilinoId) {
+         try {
+           await eden.admin.inquilinos[createdInquilinoId].delete();
+         } catch (rollbackErr) {
+           console.warn('[CONTRATO-ROLLBACK] No se pudo eliminar el inquilino huérfano:', rollbackErr);
+         }
+       }
        toast.error('Error en la Transacción', { description: error.message });
        console.error('Error: ', error);
     } finally {
