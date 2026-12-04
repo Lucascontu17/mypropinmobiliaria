@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useApi } from './useApi';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth, useUser } from '@clerk/clerk-react';
 
 /**
  * useActiveAddons — Fetches and caches the list of active add-on names
@@ -16,18 +16,21 @@ export interface Addon {
   icon_tag?: string;
 }
 
-let globalCache: Addon[] | null = null;
+let globalCache: { key: string; list: Addon[] } | null = null;
 
 export function useActiveAddons() {
-  const [addons, setAddons] = useState<Addon[]>(globalCache || []);
-  const [loading, setLoading] = useState<boolean>(globalCache === null);
+  const [addons, setAddons] = useState<Addon[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const { apiFetch } = useApi();
   const { isSignedIn } = useAuth();
+  const { user } = useUser();
+  const cacheKey = (user?.publicMetadata?.inmobiliaria_id as string) || '';
 
   useEffect(() => {
-    if (!isSignedIn) return;
-    if (globalCache !== null) {
-      setAddons(globalCache);
+    if (!isSignedIn || !cacheKey) return;
+    // Invalidar la cache si cambió el tenant (evita fuga de estado entre inmobiliarias).
+    if (globalCache && globalCache.key === cacheKey) {
+      setAddons(globalCache.list);
       setLoading(false);
       return;
     }
@@ -38,7 +41,7 @@ export function useActiveAddons() {
       .then((res: any) => {
         if (cancelled) return;
         const list: Addon[] = res?.addons || [];
-        globalCache = list;
+        globalCache = { key: cacheKey, list };
         setAddons(list);
       })
       .catch((err: any) => {
@@ -49,7 +52,7 @@ export function useActiveAddons() {
       });
 
     return () => { cancelled = true; };
-  }, [isSignedIn, apiFetch]);
+  }, [isSignedIn, cacheKey, apiFetch]);
 
   const hasAddon = useCallback(
     (name: string) => addons.some(a => a.nombre === name && a.is_acquired),

@@ -54,6 +54,7 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
   const [foundClient, setFoundClient] = useState<any>(null);
   const [clientSearch, setClientSearch] = useState('');
   const [sinCuenta, setSinCuenta] = useState(false);
+  const [inquilinoCreado, setInquilinoCreado] = useState<ContratoFormProps['inquilinosSeleccionables'][number] | null>(null);
 
   const methods = useForm<ContratoFormData>({
     resolver: zodResolver(contratoSchema) as any,
@@ -116,7 +117,6 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
     if (!clientSearch) return;
     setIsLinking(true);
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data, error } = await eden.admin.clients.search[clientSearch].get();
       
       if (error || !data?.success) {
@@ -143,9 +143,6 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
 
   // --- Lógica de envío extraída para reutilizar con confirmación ---
   const submitContract = async (data: ContratoFormData) => {
-    console.group('🚀 [CONTRATO-DEBUG] Iniciando Transacción Atómica');
-    console.log('📦 Form Data:', data);
-    console.log('🏢 Inmobiliaria ID:', inmobiliaria_id);
     
     try {
       setIsUploadingFiles(true);
@@ -216,7 +213,6 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
         
         if (foundClient) {
           console.log('🔗 Vinculando Cliente Global Existente:', foundClient.id);
-          // @ts-expect-error - Eden Treaty dynamic path
           const { data: linkData, error: linkError } = await eden.admin.clients.activate[foundClient.id].patch({
             inmobiliaria_id: inmobiliaria_id!,
             dni: data.nuevo_inquilino.dni
@@ -238,7 +234,6 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
         } else {
           console.log('🆕 Creando nuevo registro de inquilino local...', sinCuenta ? '(SOLO FICHA)' : '');
           const password = (data.nuevo_inquilino as any)?.password || '';
-          // @ts-expect-error - Eden Treaty dynamic path
           const { data: response, error: inqError } = await eden.admin.inquilinos.post({
             nombre: data.nuevo_inquilino.nombre,
             dni: data.nuevo_inquilino.dni,
@@ -257,6 +252,14 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
           
           console.log('✅ Inquilino creado:', response);
           finalUidInquilino = response?.data?.id || response?.id;
+          if (!finalUidInquilino) throw new Error('Revisá la lista de inquilinos para confirmar si se creó la ficha.');
+          setInquilinoCreado({
+            id: finalUidInquilino,
+            nombre: data.nuevo_inquilino.nombre || '',
+            dni: data.nuevo_inquilino.dni || '',
+          });
+          setValue('uid_inquilino', finalUidInquilino);
+          setValue('is_nuevo_inquilino', false);
           
           // 🚨 Advertir si se creó cuenta: el email queda bloqueado permanentemente
           const seCreoCuenta = !sinCuenta && password;
@@ -292,16 +295,12 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
       delete (contratoPayload as any).uid_propiedad;
       delete (contratoPayload as any).uid_inquilino;
 
-      console.table(contratoPayload);
+      delete contratoPayload.nuevo_inquilino;
 
-      // @ts-expect-error - Eden Treaty dynamic path
-      const { data: result, error: contratoError } = await eden.admin.contratos.post(contratoPayload);
-      
-      if (contratoError) {
-        if (contratoError.status === 409) {
-          throw new Error('El DNI ya está registrado para otro inquilino.');
-        }
-        throw new Error(contratoError.value?.error || contratoError.value?.message || 'Error al generar el contrato.');
+      const { data: resultado, error: contratoError } = await eden.admin.contratos.post(contratoPayload);
+      if (contratoError || !resultado?.success) {
+        throw new Error(contratoError?.value?.error || resultado?.error ||
+          'Revisá el listado de contratos para confirmar el resultado antes de volver a guardar.');
       }
 
       toast.success('Contrato Generado Correctamente');
@@ -511,12 +510,16 @@ export function ContratoForm({ propiedadesDisponibles, inquilinosSeleccionables,
                     <div className="space-y-1.5">
                       <select 
                         {...register('uid_inquilino')}
+                        value={watch('uid_inquilino') || ''}
                         className={cn(
                           "w-full rounded-xl border bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-1 transition-all",
                           errors.uid_inquilino ? "border-red-400 focus:ring-red-400" : "border-admin-border focus:border-renta-300 focus:ring-renta-200 text-renta-950"
                         )}
                       >
                         <option value="">-- Seleccione un Inquilino --</option>
+                        {inquilinoCreado && !inquilinosSeleccionables.some(i => i.id === inquilinoCreado.id) && (
+                          <option value={inquilinoCreado.id}>{inquilinoCreado.nombre} (DNI: {inquilinoCreado.dni || '-'})</option>
+                        )}
                         {inquilinosSeleccionables?.map(inq => (
                           <option key={inq.id} value={inq.id}>{inq.nombre || 'Sin nombre'} (DNI: {inq.dni || '-'})</option>
                         ))}

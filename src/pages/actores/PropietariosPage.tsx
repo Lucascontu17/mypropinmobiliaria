@@ -22,7 +22,6 @@ export function PropietariosPage() {
     if (!isReady) return;
     try {
       setIsLoading(true);
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data, error } = await eden.admin.owners.get();
       if (error) {
          console.error("Error fetching propietarios:", error);
@@ -230,7 +229,6 @@ export function PropietariosPage() {
                               if (!confirmar) return;
 
                               try {
-                                // @ts-expect-error - Eden Treaty dynamic path
                                 const { data, error: deleteError } = await eden.admin.owners[p.id].delete();
 
                                 if (deleteError) {

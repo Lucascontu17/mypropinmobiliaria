@@ -30,10 +30,14 @@ export function CobranzasPage() {
   const fetchPagos = async (periodo?:string) => {
     setIsLoading(true); setError(null);
     try {
-      // @ts-expect-error - Existing dynamic Eden contract; unchanged route.
       const { data,error:apiError } = await eden.admin.pagos.get({query:periodo ? {periodo} : {}});
       if (apiError || !data) throw new Error('No pudimos cargar las cobranzas. Los datos anteriores se conservan.');
-      setPagos(data?.pagos ?? []);
+      setPagos((data?.pagos ?? []).map((pago: PagoEnCuenta) => ({
+        ...pago,
+        monto_a_abonar: Number(pago.monto_a_abonar ?? 0),
+        monto_abonado: Number(pago.monto_abonado ?? 0),
+        comision_administracion: Number(pago.comision_administracion ?? 0),
+      })));
       if (data?.periodo_activo) setPeriodoActual(data.periodo_activo.trim());
     } catch { setError('No pudimos actualizar las cobranzas. Revisá tu conexión e intentá nuevamente.'); }
     finally { setIsLoading(false); }

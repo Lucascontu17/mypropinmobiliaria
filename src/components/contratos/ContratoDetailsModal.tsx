@@ -138,7 +138,7 @@ export function ContratoDetailsModal({ contrato, onClose, onFinalizar, onReunion
             <div className="bg-renta-50/50 p-4 rounded-2xl ring-1 ring-inset ring-admin-border border-transparent-subtle flex flex-col justify-center">
               <span className="text-[10px] font-bold text-renta-400 uppercase tracking-widest mb-1">Valor del Alquiler</span>
               <span className="text-lg font-black text-renta-950 font-jakarta">
-                ${contrato.precio.toLocaleString('es-AR')}
+                ${Number(contrato.precio || 0).toLocaleString('es-AR')}
               </span>
             </div>
           </div>

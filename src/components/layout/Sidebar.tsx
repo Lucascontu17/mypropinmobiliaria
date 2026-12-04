@@ -6,6 +6,7 @@ import { type NavigationGroup } from '../ui/ZonatiaUI';
 const ITEMS = [
   { key:'dashboard', label:'Inicio', href:'/', icon:IconHome, roles:['superadmin','admin','vendedor'], group:'Escritorio' },
   { key:'cobranzas', label:'Cobranzas', href:'/cobranzas', icon:IconWallet, roles:['superadmin','admin'], group:'Finanzas' },
+  { key:'cuotas_pozo', label:'Cuotas en pozo', href:'/cuotas-pozo', icon:IconBuildingEstate, roles:['superadmin','admin'], group:'Finanzas' },
   { key:'contratos', label:'Contratos', href:'/contratos', icon:IconFileText, roles:['superadmin','admin'], group:'Cartera' },
   { key:'visitas', label:'Visitas', href:'/visitas', icon:IconCalendar, roles:['superadmin','admin','vendedor'], group:'Cartera' },
   { key:'propiedades', label:'Propiedades', href:'/propiedades', icon:IconBuildingEstate, roles:['superadmin','admin','vendedor'], group:'Cartera' },

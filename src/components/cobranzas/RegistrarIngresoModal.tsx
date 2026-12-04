@@ -129,7 +129,6 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
         desglose: desglosePayload
       };
 
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data: transResponse, error: transError } = await eden.admin.transacciones.post(payload);
 
       if (transError || !transResponse) {
@@ -142,11 +141,13 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
       // 2. Generar el PDF del Recibo
       toast.info("Generando recibo digital...");
 
+      const numeroRecibo = `REC-${Date.now().toString().slice(-6)}`;
+
       const doc = await generateReceiptPDF({
         pago_id: pagoDestino.pago_id,
         contrato_id: pagoDestino.contrato_id,
         inmobiliaria: nombreInmobiliaria,
-        numero_recibo: `REC-${Date.now().toString().slice(-6)}`,
+        numero_recibo: numeroRecibo,
         periodo: pagoDestino.periodo,
         inquilino: pagoDestino.nombre_inquilino,
         propiedad: pagoDestino.detalle_propiedad,
@@ -173,7 +174,7 @@ export function RegistrarIngresoModal({ pagoDestino, onClose, onSuccess }: Regis
       formData.append('data', JSON.stringify({
         transaccion_id: transResponse.data.id,
         contrato_id: pagoDestino.contrato_id,
-        numero_recibo: `REC-${Date.now().toString().slice(-6)}`
+        numero_recibo: numeroRecibo
       }));
 
       // NOTA: Usamos fetch nativo porque Eden Treaty no maneja correctamente

@@ -44,14 +44,24 @@ const TIPO_AUMENTO_CONFIG: Record<TipoAumento, { label: string; color: string; b
 
 // Helper: YYYY-MM → YYYY-MM offset by N months
 function offsetPeriod(periodo: string, delta: number): string {
-  const [y, m] = periodo.split('-').map(Number);
+  const match = (periodo || '').match(/^(\d{4})-(\d{2})$/);
+  if (!match) {
+    const d = new Date();
+    d.setMonth(d.getMonth() + delta);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+  const y = Number(match[1]);
+  const m = Number(match[2]);
   const d = new Date(y, m - 1 + delta, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
 // Helper: YYYY-MM → "Julio 2027"
 function formatPeriodo(periodo: string): string {
-  const [y, m] = periodo.split('-').map(Number);
+  const match = (periodo || '').match(/^(\d{4})-(\d{2})$/);
+  if (!match) return periodo || '—';
+  const y = Number(match[1]);
+  const m = Number(match[2]);
   const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   return `${meses[m - 1]} ${y}`;
 }
@@ -76,7 +86,6 @@ export function ProyeccionAumentosPage() {
   const fetchData = async (p: string) => {
     setIsLoading(true);
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data: res, error } = await eden.admin['cobranzas']['proyeccion-aumentos'].get({
         query: { periodo: p },
       });
@@ -108,7 +117,6 @@ export function ProyeccionAumentosPage() {
       return;
     }
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { error } = await eden.admin['cobranzas']['proyeccion-aumentos']['ajustar'].post({
         contrato_id: p.contrato_id,
         periodo: p.periodo_proyectado,

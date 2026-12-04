@@ -57,10 +57,10 @@ export const contratoSchema = z.object({
   contrato_url: z.any().optional(),
   
   // Ciclo de Vida del Contrato
-  fecha_inicio: z.string("La fecha de inicio es requerida")
+  fecha_inicio: z.string({ error: "La fecha de inicio es requerida" })
     .min(10, "Fecha de inicio incompleta")
     .regex(/^\d{4}-\d{2}-\d{2}$/, "El formato debe ser YYYY-MM-DD"),
-  fecha_fin: z.string("La fecha de fin es requerida")
+  fecha_fin: z.string({ error: "La fecha de fin es requerida" })
     .min(10, "Fecha de fin incompleta")
     .regex(/^\d{4}-\d{2}-\d{2}$/, "El formato debe ser YYYY-MM-DD"),
   
