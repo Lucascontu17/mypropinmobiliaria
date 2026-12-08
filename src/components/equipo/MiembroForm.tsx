@@ -89,7 +89,6 @@ export function MiembroForm({ initialData, onCancel, onSuccess, isSuperadmin = f
     
     try {
         if (isEditing) {
-            // @ts-expect-error - Eden Treaty dynamic path
             const { error } = await (eden.admin.equipo as any)({ id: initialData?.id }).put({
                 nombre,
                 role,
@@ -103,7 +102,6 @@ export function MiembroForm({ initialData, onCancel, onSuccess, isSuperadmin = f
                 onSuccess();
             }
         } else {
-            // @ts-expect-error - Eden Treaty dynamic path
             const { data, error } = await eden.admin.equipo.post({
                 nombre,
                 email,

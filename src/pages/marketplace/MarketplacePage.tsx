@@ -57,7 +57,6 @@ export function MarketplacePage() {
     setIsLoading(true);
     setError(null);
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data, error } = await eden.marketplace.catalog.get();
       if (error) throw new Error("Error al obtener catálogo");
       
@@ -81,7 +80,6 @@ export function MarketplacePage() {
     
     setIsProcessing(addonId);
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { error } = await eden.marketplace['acquire-addon'].post({ addon_id: addonId });
       if (error) throw new Error("Error al adquirir add-on");
       
@@ -99,7 +97,6 @@ export function MarketplacePage() {
     
     setIsProcessing(addonId);
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { error } = await eden.marketplace['cancel-addon'].post({ addon_id: addonId });
       if (error) throw new Error("Error al dar de baja");
       
@@ -138,7 +135,7 @@ export function MarketplacePage() {
       }
 
       // 1. Initialize Mercado Pago
-      // @ts-expect-error - Eden Treaty dynamic path
+      // @ts-expect-error Mercado Pago injects its SDK on window at runtime.
       const mp = new window.MercadoPago(mpPublicKey, {
         locale: 'es-AR'
       });
@@ -164,7 +161,6 @@ export function MarketplacePage() {
       }
 
       // 3. Send to API
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data, error } = await eden.marketplace['buy-points'].post({ 
         puntos, 
         monto: monto.toString(),

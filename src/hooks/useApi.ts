@@ -1,5 +1,5 @@
 import { useAuth, useUser } from '@clerk/clerk-react';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 /**
  * useApi — Hook para realizar peticiones autenticadas al Búnker (mypropAPI).
@@ -25,14 +25,18 @@ export function useApi() {
       : `${raw.replace(/\/api\/?$/, '').replace(/\/$/, '')}/api/v1`;
   }, []);
 
+  const getTokenRef = useRef(getToken);
+  const inmobiliariaId = (user?.publicMetadata?.inmobiliaria_id as string) || '';
+  useEffect(() => {
+    getTokenRef.current = getToken;
+  }, [getToken]);
+
   const apiFetch = useCallback(async (path: string, options: RequestInit = {}) => {
-    const token = await getToken({ template: 'zonatia-session' });
+    const token = await getTokenRef.current({ template: 'zonatia-session' });
     
     // Obtener región desde localStorage (audit mode) o fallback AR
     const region = localStorage.getItem('zonatia_audit_region') || 'AR';
 
-    const inmobiliariaId = (user?.publicMetadata?.inmobiliaria_id as string) || '';
-    
     const headers: Record<string, string> = {
       'Authorization': `Bearer ${token}`,
       'x-region': region,
@@ -57,7 +61,7 @@ export function useApi() {
     }
 
     return response.json();
-  }, [getToken, API_URL]);
+  }, [API_URL, inmobiliariaId]);
 
   return { apiFetch };
 }

@@ -45,9 +45,7 @@ export function SuscripcionPage() {
     setIsLoading(true);
     try {
       const [summaryRes, historyRes] = await Promise.all([
-        // @ts-expect-error - Eden Treaty dynamic path
         eden.billing.summary.get(),
-        // @ts-expect-error - Eden Treaty dynamic path
         eden.billing.history.get()
       ]);
 
@@ -65,7 +63,6 @@ export function SuscripcionPage() {
   const handlePayClick = async () => {
     setIsGeneratingPayment(true);
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const res = await eden.billing['create-preference'].post({
         monto: summary?.total_amount || 0,
         moneda: summary?.currency || 'ARS'

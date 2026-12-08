@@ -33,7 +33,6 @@ export function PropiedadFormPage() {
     setIsLoading(true);
     try {
       // 1. Fetch Owners
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data: ownersRes, error: ownersErr } = await client.admin.owners.get();
       if (!ownersErr && ownersRes) {
         if (Array.isArray(ownersRes.owners)) {
@@ -44,8 +43,7 @@ export function PropiedadFormPage() {
       }
 
       // 2. Fetch Property if editing
-      if (isEditing) {
-        // @ts-expect-error - Eden Treaty dynamic path
+      if (isEditing && id) {
         const { data: propRes, error: propErr } = await client.admin.propiedades[id].get();
         if (!propErr && propRes?.data) {
           // 🔧 NORMALIZE: la BD puede tener nulls que Zod no tolera

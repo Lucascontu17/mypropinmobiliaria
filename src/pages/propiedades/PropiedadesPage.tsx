@@ -61,7 +61,6 @@ export function PropiedadesPage() {
       setIsLoading(true);
       try {
         // Fetch properties
-        // @ts-expect-error - Eden Treaty dynamic path
         const { data: propsData, error: propsError } = await eden.admin.propiedades.get();
         if (propsError) {
           console.error('[PROPIEDADES] Error fetching:', propsError);
@@ -70,7 +69,6 @@ export function PropiedadesPage() {
         }
 
         // Fetch owners for the CloseSale flow
-        // @ts-expect-error - Eden Treaty dynamic path
         const { data: ownersData, error: ownersError } = await eden.admin.owners.get();
         if (!ownersError && ownersData) {
           const ownerList = ownersData?.owners ?? [];
@@ -111,7 +109,6 @@ export function PropiedadesPage() {
     if (role !== 'admin' && role !== 'superadmin') return;
     const fetchVendedores = async () => {
       try {
-        // @ts-expect-error - Eden Treaty dynamic path
         const { data, error } = await eden.admin.equipo.get();
         if (!error && data) {
           const miembros = (data as any)?.miembros ?? [];
@@ -138,7 +135,6 @@ export function PropiedadesPage() {
     if (!boosterModal || boosterPuntos <= 0) return;
     setIsAssigning(true);
     try {
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data, error } = await eden.admin.propiedades[boosterModal.uid].booster.post({ puntos: boosterPuntos });
       
       if (error) throw new Error((error as any).value?.error || 'Error al aplicar booster');
@@ -165,7 +161,6 @@ export function PropiedadesPage() {
     setIsAssigningVendedor(true);
     try {
       const sel = vendedores.find((v) => v.id === assignVendedorId);
-      // @ts-expect-error - Eden Treaty dynamic path
       const { data, error } = await eden.admin.propiedades[assignModal.uid].vendedor.patch({
         vendedor_id: sel?.id ?? null,
         vendedor_nombre: sel?.nombre ?? null,
@@ -573,7 +568,6 @@ export function PropiedadesPage() {
                                if (!confirmar) return;
 
                                try {
-                                 // @ts-expect-error - Eden Treaty dynamic path
                                  const { data, error: deleteError } = await eden.admin.propiedades[p.uid_prop].delete();
 
                                  if (deleteError) {
