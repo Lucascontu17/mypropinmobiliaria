@@ -9,22 +9,18 @@ import {
   ArrowUpRight, 
   FileText,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  Download
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useEden } from '@/services/eden';
 import { format, isBefore, startOfDay } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { initMercadoPago, Payment } from '@mercadopago/sdk-react';
-
-const mpPublicKey = import.meta.env.VITE_MP_PUBLIC_KEY;
-if (mpPublicKey) {
-  initMercadoPago(mpPublicKey, { locale: 'es-AR' });
-}
 import { LocalShepherd, type ShepherdStep } from '@/components/shepherd/LocalShepherd';
+import { downloadSubscriptionReceipt, formatReceiptAmount, formatReceiptDate, type SubscriptionReceipt } from '@/utils/subscriptionReceipt';
 
 export function SuscripcionPage() {
-  const { t, formatCurrency, currency_code } = useRegion();
+  const { formatCurrency, currency_code } = useRegion();
   const { suscripcion } = useInmobiliaria();
   const { client: eden, isReady } = useEden();
   
@@ -32,8 +28,12 @@ export function SuscripcionPage() {
   const [history, setHistory] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   
-  const [preferenceId, setPreferenceId] = useState<string | null>(null);
   const [isGeneratingPayment, setIsGeneratingPayment] = useState(false);
+  const [receipts, setReceipts] = useState<SubscriptionReceipt[]>([]);
+  const [receiptError, setReceiptError] = useState(false);
+  const [billingError, setBillingError] = useState('');
+  const [downloadId, setDownloadId] = useState<string | null>(null);
+  const paymentReturn = new URLSearchParams(window.location.search).get('pago');
 
   useEffect(() => {
     if (isReady) {
@@ -44,39 +44,56 @@ export function SuscripcionPage() {
   const fetchBillingData = async () => {
     setIsLoading(true);
     try {
-      const [summaryRes, historyRes] = await Promise.all([
+      const [summaryRes, historyRes, receiptsRes] = await Promise.all([
         eden.billing.summary.get(),
-        eden.billing.history.get()
+        eden.billing.history.get(),
+        eden.billing.receipts.get().catch(() => null),
       ]);
 
-      if (summaryRes.data) {
-        setSummary(summaryRes.data);
-      }
-      if (historyRes.data) setHistory(historyRes.data);
+      setSummary(summaryRes.data?.total_amount != null ? summaryRes.data : null);
+      setHistory(Array.isArray(historyRes.data) ? historyRes.data : []);
+      setReceipts(Array.isArray(receiptsRes?.data) ? receiptsRes.data : []);
+      setReceiptError(!Array.isArray(receiptsRes?.data));
+      setBillingError(summaryRes.data?.total_amount != null ? '' : 'No se pudo cargar el abono.');
     } catch (err) {
       console.error('Error fetching billing data:', err);
+      setBillingError('No se pudo cargar la suscripción.');
+      setReceiptError(true);
     } finally {
       setIsLoading(false);
     }
   };
 
   const handlePayClick = async () => {
+    if (isGeneratingPayment) return;
     setIsGeneratingPayment(true);
+    setBillingError('');
     try {
       const res = await eden.billing['create-preference'].post({
-        monto: summary?.total_amount || 0,
+        monto: Number(summary?.total_amount || 0),
         moneda: summary?.currency || 'ARS'
       });
-      if (res.data?.success && res.data.preference?.id) {
-        setPreferenceId(res.data.preference.id);
-      } else {
+      const checkout = res.data?.success && res.data.preference?.init_point;
+      if (typeof checkout !== 'string' || new URL(checkout).protocol !== 'https:') {
         throw new Error(res.data?.error || "Error al inicializar el pago");
       }
-    } catch (err: any) {
-      console.error(err);
-      alert('Error: ' + err.message);
+      window.location.assign(checkout);
+    } catch {
+      setBillingError('No se pudo abrir Mercado Pago. Volvé a intentar.');
     } finally {
       setIsGeneratingPayment(false);
+    }
+  };
+
+  const handleReceiptDownload = async (receipt: SubscriptionReceipt) => {
+    setDownloadId(receipt.id);
+    setBillingError('');
+    try {
+      await downloadSubscriptionReceipt(receipt);
+    } catch {
+      setBillingError('No se pudo descargar el recibo. Volvé a intentar.');
+    } finally {
+      setDownloadId(null);
     }
   };
 
@@ -136,6 +153,17 @@ export function SuscripcionPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-8 animate-fade-in-up">
       <LocalShepherd steps={shepherdSteps} storageKey="enjoy_local_suscripcion" />
+      {billingError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{billingError}</p>}
+      {paymentReturn === 'retorno' && (
+        <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
+          Cuando Mercado Pago confirme el abono, vas a encontrar el recibo en esta pantalla.
+        </p>
+      )}
+      {paymentReturn === 'fallido' && (
+        <p role="status" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+          Mercado Pago devolvió el pago como fallido. Si ves un débito, revisá la operación en Mercado Pago antes de reintentar.
+        </p>
+      )}
       
       {/* ── ALERTA DE BLOQUEO ── */}
       {suscripcion?.isBlocked && !summary?.is_vip && (
@@ -207,7 +235,7 @@ export function SuscripcionPage() {
                   <div className="flex items-center gap-3">
                     <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                     <span className="text-sm font-medium text-renta-950">
-                      Abono Base MyProp (Inmobiliaria)
+                      Abono base de Zonatia
                       {summary?.is_vip && <span className="ml-2 text-xs font-bold text-emerald-500">(Bonificado)</span>}
                     </span>
                   </div>
@@ -236,7 +264,6 @@ export function SuscripcionPage() {
                 )}
               </div>
 
-              {!preferenceId ? (
                 <button 
                   onClick={handlePayClick}
                   disabled={isGeneratingPayment || !summary?.total_amount || Number(summary.total_amount) <= 0 || isNotDueYet}
@@ -247,38 +274,8 @@ export function SuscripcionPage() {
                   )}
                 >
                   {isGeneratingPayment ? <Loader2 className="w-5 h-5 animate-spin" /> : <CreditCard className="w-5 h-5" />}
-                  {isGeneratingPayment ? 'Inicializando Pago Seguro...' : Number(summary?.total_amount) <= 0 ? 'Suscripción Bonificada' : isNotDueYet ? 'Aún no es fecha de pago' : 'Abonar con Tarjeta'}
+                  {isGeneratingPayment ? 'Abriendo Mercado Pago…' : !summary ? 'Abono no disponible' : Number(summary.total_amount) <= 0 ? 'Suscripción bonificada' : isNotDueYet ? 'Aún no es fecha de pago' : 'Abonar con Mercado Pago'}
                 </button>
-              ) : (
-                <div className="mt-6 pt-6 border-t border-admin-border-subtle animate-fade-in">
-                  <div className="mb-4">
-                    <h3 className="text-sm font-bold text-renta-950 flex items-center gap-2">
-                       Mercado Pago Checkout
-                    </h3>
-                  </div>
-                  <Payment
-                    initialization={{ amount: summary?.total_amount, preferenceId }}
-                    customization={{
-                      paymentMethods: {
-                        creditCard: "all",
-                        debitCard: "all",
-                      },
-                    }}
-                    onSubmit={async () => {
-                      // El SDK envía el pago por su cuenta a MP porque usamos preferenceId
-                      return new Promise((resolve) => setTimeout(resolve, 1000));
-                    }}
-                    onReady={() => console.log('Payment Brick listo')}
-                    onError={(e) => console.error('Error Payment Brick', e)}
-                  />
-                  <button 
-                    onClick={() => setPreferenceId(null)}
-                    className="mt-4 text-xs text-renta-500 hover:text-renta-950 transition-colors w-full text-center"
-                  >
-                    Cancelar y volver
-                  </button>
-                </div>
-              )}
 
               <div className="bg-amber-50 rounded-2xl p-4 border border-amber-100 flex gap-3">
                 <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
@@ -292,7 +289,47 @@ export function SuscripcionPage() {
 
         {/* ── HISTORIAL (Right 1/3) ── */}
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl ring-1 ring-inset ring-admin-border border-transparent shadow-sm flex flex-col h-full">
+          <section className="rounded-3xl bg-white ring-1 ring-inset ring-admin-border shadow-sm">
+            <div className="px-5 py-4 border-b border-admin-border-subtle flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-renta-950">Recibos de suscripción</h2>
+              <button type="button" onClick={fetchBillingData} className="text-xs font-semibold text-renta-700 underline">
+                Actualizar
+              </button>
+            </div>
+            {receiptError && <p role="status" className="p-5 text-sm">No se pudieron consultar los recibos.</p>}
+            {!receiptError && receipts.length === 0 && (
+              <p className="p-5 text-sm text-renta-600">Los recibos aparecen acá al confirmarse cada abono.</p>
+            )}
+            <ul className="divide-y divide-admin-border-subtle max-h-[440px] overflow-y-auto">
+              {receipts.map(receipt => (
+                <li key={receipt.id} className="p-5 space-y-2">
+                  <p className="text-sm font-semibold">
+                    {receipt.vencimiento ? `Abono con vencimiento ${formatReceiptDate(receipt.vencimiento)}` : 'Abono de Zonatia'}
+                  </p>
+                  <p className="text-xs text-renta-600">Pagado el {formatReceiptDate(receipt.pagado_en)}</p>
+                  <p className="text-sm font-bold">{formatReceiptAmount(receipt.monto, receipt.moneda)}</p>
+                  {receipt.conceptos && (
+                    <details className="text-xs text-renta-700">
+                      <summary className="cursor-pointer py-1">Ver desglose</summary>
+                      <dl className="space-y-2 pt-2">
+                        {receipt.conceptos.map((concepto, index) => (
+                          <div key={index} className="flex justify-between gap-3">
+                            <dt>{concepto.nombre}</dt>
+                            <dd className="shrink-0">{formatReceiptAmount(concepto.importe, receipt.moneda)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </details>
+                  )}
+                  <button type="button" disabled={downloadId !== null} onClick={() => handleReceiptDownload(receipt)}
+                    className="inline-flex items-center gap-1.5 py-2 text-xs font-semibold text-renta-800 underline disabled:opacity-50">
+                    <Download className="h-4 w-4" /> {downloadId === receipt.id ? 'Generando…' : 'Descargar PDF'}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <div className="bg-white rounded-3xl ring-1 ring-inset ring-admin-border border-transparent shadow-sm flex flex-col">
             <div data-shepherd="sub-historial" className="px-6 py-5 border-b border-admin-border-subtle flex items-center gap-2">
               <History className="h-4 w-4 text-renta-600" />
               <h2 className="text-sm font-bold text-renta-950 font-jakarta">Historial de Transacciones</h2>
